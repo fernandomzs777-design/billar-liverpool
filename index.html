@@ -55,8 +55,8 @@ $("fe").onchange=()=>{sel=datos=null;$("err").textContent="";pintar();cargar()};
 $("f").onsubmit=async e=>{e.preventDefault();$("err").textContent="";if(!sel){$("err").textContent="Elige un casillero libre.";return}
 $("go").disabled=true;const n=+$("du").value,s=sel;
 try{const r=await rpc("reservar",{p_mesa:s.m,p_inicio:new Date(ms(s.h)).toISOString(),p_horas:n,p_nombre:$("no").value.trim(),p_whatsapp:$("te").value});
-const m=`Hola, quiero confirmar la reserva ${r.codigo}: Mesa ${s.m}, ${$("fe").value}, ${txt(s.h)} a ${txt(s.h+n)}, S/ ${r.monto}.`;
-$("ok").innerHTML=`<h2>Tu código: ${r.codigo}</h2><p>Envíalo y paga antes de 15 minutos o la mesa se libera.</p><p><a class="btn" href="https://wa.me/51918681561?text=${encodeURIComponent(m)}">Enviar por WhatsApp</a></p>`;sel=null}
-catch(x){$("err").innerHTML="";$("err").append("No se pudo guardar: "+x.message+" ");const a=document.createElement("a");a.textContent="Pedir por WhatsApp";a.href="https://wa.me/51918681561?text="+encodeURIComponent(`Hola, quiero la mesa ${s.m} el ${$("fe").value} a las ${txt(s.h)} por ${n} h.`);$("err").append(a)}$("go").disabled=false;cargar()};
+const m=`Hola, quiero confirmar la reserva ${r.codigo}: Mesa ${s.m}, ${$("fe").value}, ${txt(s.h)} a ${txt(s.h+n)}, S/ ${r.monto}.\n\nADJUNTO CAPTURA DE PANTALLA DEL PAGO:`;
+$("ok").innerHTML=`<h2>Tu código: ${r.codigo}</h2><p><b>Paga S/ ${r.monto} por Yape o Plin y adjunta la captura en el chat de WhatsApp</b> antes de 15 minutos, o la mesa se libera. Si no tienes el número para pagar, pídelo en ese chat.</p><p><a class="btn" href="https://wa.me/51918681561?text=${encodeURIComponent(m)}">Enviar por WhatsApp</a></p>`;sel=null}
+catch(x){$("err").innerHTML="";$("err").append("No se pudo guardar: "+x.message+" ");const a=document.createElement("a");a.textContent="Pedir por WhatsApp";a.href="https://wa.me/51918681561?text="+encodeURIComponent(`Hola, quiero la mesa ${s.m} el ${$("fe").value} a las ${txt(s.h)} por ${n} h.\n\nADJUNTO CAPTURA DE PANTALLA DEL PAGO:`);$("err").append(a)}$("go").disabled=false;cargar()};
 pintar();cargar();setInterval(cargar,30000);
 </script></body></html>
