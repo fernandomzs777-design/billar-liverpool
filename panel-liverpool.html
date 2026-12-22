@@ -1,0 +1,39 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Panel Liverpool</title>
+<style>*{box-sizing:border-box}body{background:#0c0e11;color:#fff;font:17px/1.4 system-ui,sans-serif;max-width:640px;margin:auto;padding:16px}
+input,select,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #444;margin:4px 0;background:#171a1f;color:#fff}input{display:block;width:100%}button{cursor:pointer;background:#fff;color:#000;font-weight:700}
+.c{background:#171a1f;border-radius:12px;padding:14px;margin:10px 0;border-left:8px solid #c99700}.pagada{border-color:#c0392b}.llego{border-color:#1fa66a}.av{background:#c99700;color:#000;padding:12px;border-radius:10px;margin:8px 0;font-weight:700}#msg{color:#ff8a8a}</style></head><body>
+<h1>Panel Liverpool</h1><p id="msg" role="alert"></p>
+<form id="login"><input id="em" type="email" placeholder="Correo" required><input id="pw" type="password" placeholder="Contraseña" required><button>Entrar</button></form>
+<main id="app" hidden><div id="av"></div>
+<h2>Cliente sin reserva</h2><select id="me"></select> <select id="hs"><option value="1">1 hora</option><option value="2">2 horas</option></select> <button id="oc">Ocupar ahora</button>
+<h2>Reservas</h2><div id="ls"></div><button id="out">Salir</button></main>
+<script>
+const U="https://uyxsigeewhtwwekljodt.supabase.co",K="sb_publishable_EuSb7LtPavWeibPmApC7NA_wmGsN1BK";
+const $=i=>document.getElementById(i),verde=m=>m==3||m==6;let tk=null;
+for(let m=1;m<=6;m++)$("me").add(new Option("Mesa "+m+(verde(m)?" (verde)":" (azul)"),m));
+const guarda=v=>{try{v?localStorage.setItem("lp",v):localStorage.removeItem("lp")}catch(e){}};
+async function auth(tipo,body){const r=await fetch(U+"/auth/v1/token?grant_type="+tipo,{method:"POST",headers:{apikey:K,"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error("No se pudo entrar. Revisa correo y contraseña.");tk=j.access_token;guarda(j.refresh_token);$("login").hidden=true;$("app").hidden=false;$("msg").textContent="";cargar()}
+async function api(q,method="GET",body){const r=await fetch(U+"/rest/v1/reservas"+q,{method,headers:{apikey:K,Authorization:"Bearer "+tk,"Content-Type":"application/json",Prefer:"return=representation"},body:body&&JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(j.code=="23P01"?"Esa mesa tiene una reserva en ese horario. Elige otra mesa o menos horas.":j.message);return j}
+const hora=d=>new Date(d).toLocaleTimeString("es-PE",{hour:"numeric",minute:"2-digit",timeZone:"America/Lima"});
+const dia=d=>new Date(d).toLocaleDateString("es-PE",{weekday:"short",day:"numeric",month:"short",timeZone:"America/Lima"});
+function el(t,txt,c){const e=document.createElement(t);e.textContent=txt;if(c)e.className=c;return e}
+async function estado(id,v){try{const j=await api("?id=eq."+id,"PATCH",{estado:v});if(!j.length)throw Error("No tienes permiso para cambiar reservas.");$("msg").textContent=""}catch(e){$("msg").textContent=e.message}cargar()}
+async function cargar(){if(!tk)return;try{
+const d=await api("?select=*&estado=neq.cancelada&order=inicio&fin=gt."+new Date().toISOString());
+const l=$("ls"),a=$("av");l.innerHTML=a.innerHTML="";if(!d.length)l.textContent="No hay reservas activas.";
+d.forEach(x=>{const vencida=x.estado=="pendiente"&&Date.now()-Date.parse(x.creada)>9e5,falta=Date.parse(x.inicio)-Date.now();
+if(x.estado=="pagada"&&falta<72e5)a.append(el("div","Guardar Mesa "+x.mesa_id+" para las "+hora(x.inicio)+" ("+x.nombre+")","av"));
+const c=el("div","","c "+x.estado);c.append(el("b","Mesa "+x.mesa_id+" | "+dia(x.inicio)+" | "+hora(x.inicio)+" a "+hora(x.fin)),el("div",x.nombre+" | "+x.whatsapp+" | S/ "+x.monto),el("div",x.codigo+" | "+(vencida?"venció sin pagar":{pendiente:"por pagar",pagada:"pagada",llego:"en mesa"}[x.estado])));
+const b=(t,v,ask)=>{const n=el("button",t);n.onclick=()=>{if(!ask||confirm(ask))estado(x.id,v)};c.append(n," ")};
+if(x.estado=="pendiente")b("Pagó","pagada","¿Ya verificaste que llegó el pago?");
+if(x.estado=="pagada")b("Llegó","llego");
+b(x.estado=="llego"?"Liberar mesa":"Cancelar","cancelada","¿Seguro?");l.append(c)})
+}catch(e){$("msg").textContent=e.message}}
+$("login").onsubmit=e=>{e.preventDefault();auth("password",{email:$("em").value,password:$("pw").value}).catch(x=>$("msg").textContent=x.message)};
+$("oc").onclick=async()=>{const m=+$("me").value,n=+$("hs").value,t=Date.now();try{
+await api("?estado=eq.pendiente&creada=lt."+new Date(t-9e5).toISOString(),"PATCH",{estado:"cancelada"});
+await api("","POST",{codigo:"LOC-"+t.toString(36).toUpperCase(),mesa_id:m,inicio:new Date(t).toISOString(),fin:new Date(t+n*36e5).toISOString(),nombre:"Sin reserva",whatsapp:"-",monto:(verde(m)?15:11)*n,estado:"llego"});$("msg").textContent=""}catch(e){$("msg").textContent=e.message}cargar()};
+$("out").onclick=()=>{guarda();location.reload()};
+const reentrar=()=>{let r;try{r=localStorage.getItem("lp")}catch(e){}if(r)auth("refresh_token",{refresh_token:r}).catch(()=>{})};
+reentrar();setInterval(cargar,20000);setInterval(reentrar,30e5);
+</script></body></html>
