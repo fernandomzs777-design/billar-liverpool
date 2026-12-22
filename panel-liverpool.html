@@ -5,25 +5,28 @@ input,select,button{font:inherit;padding:12px;border-radius:10px;border:1px soli
 <h1>Panel Liverpool</h1><p id="msg" role="alert"></p>
 <form id="login"><input id="em" type="email" placeholder="Correo" required><input id="pw" type="password" placeholder="Contraseña" required><button>Entrar</button></form>
 <main id="app" hidden><div id="av"></div>
-<h2>Cliente sin reserva</h2><select id="me"></select> <select id="hs"><option value="1">1 hora</option><option value="2">2 horas</option></select> <button id="oc">Ocupar ahora</button>
+<label>Sede <select id="sd"></select></label><h2>Cliente sin reserva</h2><select id="me"></select> <select id="hs"><option value="1">1 hora</option><option value="2">2 horas</option></select> <button id="oc">Ocupar ahora</button>
 <h2>Reservas</h2><div id="ls"></div><button id="out">Salir</button></main>
 <script>
 const U="https://uyxsigeewhtwwekljodt.supabase.co",K="sb_publishable_EuSb7LtPavWeibPmApC7NA_wmGsN1BK";
-const $=i=>document.getElementById(i),verde=m=>m==3||m==6;let tk=null;
-for(let m=1;m<=6;m++)$("me").add(new Option("Mesa "+m+(verde(m)?" (verde)":" (azul)"),m));
+const $=i=>document.getElementById(i),SEDES={grau:"Av. Grau",pacifico:"Av. Pacífico"};let tk=null,T={},yo="";
+async function get(q){const r=await fetch(U+"/rest/v1/"+q,{headers:{apikey:K,Authorization:"Bearer "+tk}});const j=await r.json();if(!r.ok)throw Error(j.message);return j}
+async function sedes(){const a=await get("admins?select=sede");if(!a.length)throw Error("Este usuario no tiene sede asignada.");const s=$("sd"),v=s.value;s.innerHTML="";a.forEach(x=>s.add(new Option(SEDES[x.sede],x.sede)));if(a.some(x=>x.sede==v))s.value=v;await mesas()}
+async function mesas(){const d=await get("mesas?order=numero&sede=eq."+$("sd").value);T={};$("me").innerHTML="";d.forEach(x=>{T[x.id]=x;$("me").add(new Option("Mesa "+x.numero+" ("+x.pano+")",x.id))});cargar()}
+$("sd").onchange=()=>mesas();
 const guarda=v=>{try{v?localStorage.setItem("lp",v):localStorage.removeItem("lp")}catch(e){}};
-async function auth(tipo,body){const r=await fetch(U+"/auth/v1/token?grant_type="+tipo,{method:"POST",headers:{apikey:K,"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error("No se pudo entrar. Revisa correo y contraseña.");tk=j.access_token;guarda(j.refresh_token);$("login").hidden=true;$("app").hidden=false;$("msg").textContent="";cargar()}
+async function auth(tipo,body){const r=await fetch(U+"/auth/v1/token?grant_type="+tipo,{method:"POST",headers:{apikey:K,"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error("No se pudo entrar. Revisa correo y contraseña.");tk=j.access_token;guarda(j.refresh_token);$("login").hidden=true;$("app").hidden=false;$("msg").textContent="";sedes().catch(e=>$("msg").textContent=e.message)}
 async function api(q,method="GET",body){const r=await fetch(U+"/rest/v1/reservas"+q,{method,headers:{apikey:K,Authorization:"Bearer "+tk,"Content-Type":"application/json",Prefer:"return=representation"},body:body&&JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(j.code=="23P01"?"Esa mesa tiene una reserva en ese horario. Elige otra mesa o menos horas.":j.message);return j}
 const hora=d=>new Date(d).toLocaleTimeString("es-PE",{hour:"numeric",minute:"2-digit",timeZone:"America/Lima"});
 const dia=d=>new Date(d).toLocaleDateString("es-PE",{weekday:"short",day:"numeric",month:"short",timeZone:"America/Lima"});
 function el(t,txt,c){const e=document.createElement(t);e.textContent=txt;if(c)e.className=c;return e}
 async function estado(id,v){try{const j=await api("?id=eq."+id,"PATCH",{estado:v});if(!j.length)throw Error("No tienes permiso para cambiar reservas.");$("msg").textContent=""}catch(e){$("msg").textContent=e.message}cargar()}
 async function cargar(){if(!tk)return;try{
-const d=await api("?select=*&estado=neq.cancelada&order=inicio&fin=gt."+new Date().toISOString());
+const ids=Object.keys(T);if(!ids.length)return;const d=(await api("?select=*&estado=neq.cancelada&order=inicio&mesa_id=in.("+ids+")&fin=gt."+new Date().toISOString())).filter(x=>T[x.mesa_id]);
 const l=$("ls"),a=$("av");l.innerHTML=a.innerHTML="";if(!d.length)l.textContent="No hay reservas activas.";
 d.forEach(x=>{const vencida=x.estado=="pendiente"&&Date.now()-Date.parse(x.creada)>9e5,falta=Date.parse(x.inicio)-Date.now();
-if(x.estado=="pagada"&&falta<72e5)a.append(el("div","Guardar Mesa "+x.mesa_id+" para las "+hora(x.inicio)+" ("+x.nombre+")","av"));
-const c=el("div","","c "+x.estado);c.append(el("b","Mesa "+x.mesa_id+" | "+dia(x.inicio)+" | "+hora(x.inicio)+" a "+hora(x.fin)),el("div",x.nombre+" | "+x.whatsapp+" | S/ "+x.monto),el("div",x.codigo+" | "+(vencida?"venció sin pagar":{pendiente:"por pagar",pagada:"pagada",llego:"en mesa"}[x.estado])));
+if(x.estado=="pagada"&&falta<72e5)a.append(el("div","Guardar Mesa "+T[x.mesa_id].numero+" para las "+hora(x.inicio)+" ("+x.nombre+")","av"));
+const c=el("div","","c "+x.estado);c.append(el("b","Mesa "+T[x.mesa_id].numero+" | "+dia(x.inicio)+" | "+hora(x.inicio)+" a "+hora(x.fin)),el("div",x.nombre+" | "+x.whatsapp+" | S/ "+x.monto),el("div",x.codigo+" | "+(vencida?"venció sin pagar":{pendiente:"por pagar",pagada:"pagada",llego:"en mesa"}[x.estado])));
 const b=(t,v,ask)=>{const n=el("button",t);n.onclick=()=>{if(!ask||confirm(ask))estado(x.id,v)};c.append(n," ")};
 if(x.estado=="pendiente")b("Pagó","pagada","¿Ya verificaste que llegó el pago?");
 if(x.estado=="pagada")b("Llegó","llego");
@@ -32,7 +35,7 @@ b(x.estado=="llego"?"Liberar mesa":"Cancelar","cancelada","¿Seguro?");l.append(
 $("login").onsubmit=e=>{e.preventDefault();auth("password",{email:$("em").value,password:$("pw").value}).catch(x=>$("msg").textContent=x.message)};
 $("oc").onclick=async()=>{const m=+$("me").value,n=+$("hs").value,t=Date.now();try{
 await api("?estado=eq.pendiente&creada=lt."+new Date(t-9e5).toISOString(),"PATCH",{estado:"cancelada"});
-await api("","POST",{codigo:"LOC-"+t.toString(36).toUpperCase(),mesa_id:m,inicio:new Date(t).toISOString(),fin:new Date(t+n*36e5).toISOString(),nombre:"Sin reserva",whatsapp:"-",monto:(verde(m)?15:11)*n,estado:"llego"});$("msg").textContent=""}catch(e){$("msg").textContent=e.message}cargar()};
+await api("","POST",{codigo:"LOC-"+t.toString(36).toUpperCase(),mesa_id:m,inicio:new Date(t).toISOString(),fin:new Date(t+n*36e5).toISOString(),nombre:"Sin reserva",whatsapp:"-",monto:(T[m].precio||0)*n,estado:"llego"});$("msg").textContent=""}catch(e){$("msg").textContent=e.message}cargar()};
 $("out").onclick=()=>{guarda();location.reload()};
 const reentrar=()=>{let r;try{r=localStorage.getItem("lp")}catch(e){}if(r)auth("refresh_token",{refresh_token:r}).catch(()=>{})};
 reentrar();setInterval(cargar,20000);setInterval(reentrar,30e5);
