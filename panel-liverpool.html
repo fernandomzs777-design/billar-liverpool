@@ -10,7 +10,7 @@ input,select,button{font:inherit;padding:16px;border-radius:12px;border:1px soli
 <h2>Reservas</h2><div id="ls"></div><button id="out">Salir</button></main>
 <script>
 const U="https://uyxsigeewhtwwekljodt.supabase.co",K="sb_publishable_EuSb7LtPavWeibPmApC7NA_wmGsN1BK";
-const $=i=>document.getElementById(i),SEDES={grau:"Av. Grau",pacifico:"Av. Pacífico"};let tk=null,T={},yo="",elegida="";
+const $=i=>document.getElementById(i),SEDES={marina:"Av. La Marina",pacifico:"Av. Pacífico"};let tk=null,T={},yo="",elegida="";
 async function get(q){const r=await fetch(U+"/rest/v1/"+q,{headers:{apikey:K,Authorization:"Bearer "+tk}});const j=await r.json();if(!r.ok)throw Error(j.message);return j}
 async function sedes(){const a=await get("admins?select=sede");if(!a.length)throw Error("Este usuario no tiene sede asignada.");const s=$("sd"),v=s.value;s.innerHTML="";a.forEach(x=>s.add(new Option(SEDES[x.sede],x.sede)));const q=elegida||v;if(a.some(x=>x.sede==q))s.value=q;else if(elegida)$("msg").textContent="Tu usuario no tiene acceso a esa sede. Se muestra la tuya.";$("el").textContent="Sede "+SEDES[s.value];botones(a);await mesas()}
 function botones(a){const d=$("bt");d.innerHTML="";if(a.length<2)return;a.forEach(x=>{const b=el("button",SEDES[x.sede],$("sd").value==x.sede?"sel":"");b.type="button";b.onclick=()=>{$("sd").value=x.sede;elegida=x.sede;$("el").textContent="Sede "+SEDES[x.sede];botones(a);mesas().catch(e=>$("msg").textContent=e.message)};d.append(b)})}
