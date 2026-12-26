@@ -11,7 +11,7 @@ button,#login button,#oc,.sel{font-size:21px;border-radius:999px;color:#fff;back
 <main id="app" hidden><button type="button" id="xl" hidden>Ver cuadros</button><nav id="tabs"><button type="button" class="on">Reservas</button><button type="button">Inscripciones de torneos</button><button type="button">Cotizaciones</button></nav><div class="tab"><div id="av"></div>
 <div id="bt"></div><select id="sd" hidden></select><h2>Cliente sin reserva</h2><select id="me"></select> <select id="hs"><option value="1">1 hora</option><option value="1.5">1 hora y media</option><option value="2">2 horas</option><option value="2.5">2 horas y media</option><option value="3">3 horas</option></select> <button id="oc">Ocupar ahora</button>
 <h2>Reservas</h2><div id="ls"></div></div><div class="tab" hidden><h2>Torneo universitario</h2><form id="ft"><input id="tn" placeholder="Nombre y apellido" required maxlength="60"><input id="td" placeholder="DNI" inputmode="numeric" required pattern="[0-9]{8}" maxlength="8"><input id="tc" type="tel" placeholder="Celular (opcional)" maxlength="15"><button>Añadir participante</button></form><p id="tr"></p><div id="tl"></div></div><div class="tab" hidden><h2>Cotizaciones de empresas</h2><div id="ql"></div></div>
-<div id="vx" hidden><button type="button" id="cx">← Volver</button> <button type="button" id="dx">Descargar PDF</button><div id="tx"></div></div><button id="out">Salir</button></main>
+<div id="vx" hidden><button type="button" id="cx">← Volver</button> <button type="button" id="dx">Descargar PDF</button><div><select id="per"><option value="dia">Diario</option><option value="semana">Semanal</option><option value="mes">Mensual</option><option value="todo">Todo</option></select> <input type="date" id="fd" style="display:inline-block;width:auto"></div><div id="tx"></div></div><button id="out">Salir</button></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script>
@@ -50,7 +50,7 @@ const reentrar=()=>{let r;try{r=localStorage.getItem("lp")}catch(e){}if(r)auth("
 reentrar();setInterval(cargar,20000);setInterval(reentrar,30e5);
 
 // torneo y contabilidad
-const PRECIO=10,PREMIOS=1400;let hojas={};
+const PRECIO=10,PREMIOS=1400;let hojas={},titulo="";
 async function req(q,method="GET",body){const r=await fetch(U+"/rest/v1/"+q,{method,headers:{apikey:K,Authorization:"Bearer "+tk,"Content-Type":"application/json",Prefer:"return=representation"},body:body&&JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(j.message);return j}
 async function cambiar(q,m,body){try{await req(q,m,body)}catch(e){$("msg").textContent=/fetch|network|load failed/i.test(e.message)?"":e.message}torneo()}
 async function torneo(){if(!tk)return;try{const d=await req("inscripciones?order=creada"),l=$("tl");l.innerHTML="";let total=0;
@@ -62,14 +62,20 @@ $("tr").textContent=d.filter(x=>x.pagado).length+" pagaron · Recaudado: S/"+tot
 $("ft").onsubmit=async e=>{e.preventDefault();await cambiar("inscripciones","POST",{nombre:$("tn").value.trim(),dni:$("td").value,celular:$("tc").value.trim()});e.target.reset()};
 const fecha=d=>new Date(d).toLocaleString("es-PE",{timeZone:"America/Lima"});
 $("xl").onclick=async()=>{try{const t=await req("inscripciones?order=creada"),r=await req("reservas?estado=in.(pagada,llego)&order=inicio"),ms=await req("mesas");
+const dl=(d,h)=>new Date(new Date(d).getTime()-h*36e5).toISOString().slice(0,10);if(!$("fd").value)$("fd").value=dl(Date.now(),5);
+const f=$("fd").value,per=$("per").value,base=new Date(f+"T12:00:00Z");base.setUTCDate(base.getUTCDate()-(base.getUTCDay()+6)%7);const ini=base.toISOString().slice(0,10);base.setUTCDate(base.getUTCDate()+6);const fin=base.toISOString().slice(0,10);
+const en=d=>per=="todo"||(per=="dia"?d==f:per=="mes"?d.slice(0,7)==f.slice(0,7):d>=ini&&d<=fin);
+titulo=per=="todo"?"Todo":per=="dia"?"Día "+f:per=="mes"?"Mes "+f.slice(0,7):"Semana del "+ini+" al "+fin;
+t.splice(0,t.length,...t.filter(x=>en(dl(x.creada,5))));r.splice(0,r.length,...r.filter(x=>en(dl(x.inicio,7))));
 const M=Object.fromEntries(ms.map(m=>[m.id,m])),ft=[["Nombre","DNI","Celular","Pagó","Recompras","Inscripción S/","Recompra S/","Total S/"]];let a=0,b=0;
 t.forEach(x=>{const i=x.pagado?PRECIO:0,c=x.pagado?PRECIO*x.recompras:0;a+=i+c;ft.push([x.nombre,x.dni,x.celular,x.pagado?"Sí":"No",x.recompras,i,c,i+c])});ft.push(["TOTAL","","","","","","",a]);
 const fr=[["Fecha","Sede","Mesa","Nombre","Total S/"]];r.forEach(x=>{const m=M[x.mesa_id]||{};b+=+x.monto;fr.push([fecha(x.inicio),m.sede,m.numero,x.nombre,+x.monto])});fr.push(["TOTAL","","","",b]);
-hojas={Resumen:[["Concepto","S/"],["Torneo recaudado",a],["Premios del torneo",-PREMIOS],["Saldo del torneo",a-PREMIOS],["Reservas cobradas",b],["Total recaudado",a+b]],Torneo:ft,Reservas:fr};
+hojas={Resumen:[["Concepto","S/"],["Periodo",titulo],["Torneo recaudado",a],...(per=="todo"?[["Premios del torneo",-PREMIOS],["Saldo del torneo",a-PREMIOS]]:[]),["Reservas cobradas",b],["Total recaudado",a+b]],Torneo:ft,Reservas:fr};
 const v=$("tx");v.innerHTML="";for(const[n,f]of Object.entries(hojas)){v.append(el("h2",n));const tb=el("table","");f.forEach(fila=>{const tr=tb.insertRow();fila.forEach(c=>tr.insertCell().textContent=c)});v.append(tb)}document.body.append($("vx"));$("app").hidden=true;document.querySelector(".logo").hidden=$("el").hidden=$("msg").hidden=true;$("vx").hidden=false;scrollTo(0,0)}catch(e){$("msg").textContent=/fetch|network|load failed/i.test(e.message)?"":e.message}};
+$("per").onchange=$("fd").onchange=()=>$("xl").onclick();
 $("cx").onclick=()=>{$("vx").hidden=true;$("app").hidden=false;document.querySelector(".logo").hidden=$("el").hidden=$("msg").hidden=false};
-$("dx").onclick=()=>{if(!window.jspdf)return alert("No cargó la librería de PDF. Revisa tu internet.");const d=new jspdf.jsPDF();d.setFontSize(16);d.text("Liverpool Billar Club - Contabilidad",14,16);d.setFontSize(10);d.text(fecha(Date.now()),14,23);let y=30;
-for(const[n,f]of Object.entries(hojas)){if(y>260){d.addPage();y=16}d.setFontSize(13);d.text(n,14,y);d.autoTable({startY:y+3,head:[f[0]],body:f.slice(1).map(r=>r.map(c=>c??"")),theme:"grid",headStyles:{fillColor:[126,203,240],textColor:20},styles:{fontSize:9}});y=d.lastAutoTable.finalY+12}d.save("liverpool-contabilidad.pdf")};
+$("dx").onclick=()=>{if(!window.jspdf)return alert("No cargó la librería de PDF. Revisa tu internet.");const d=new jspdf.jsPDF();d.setFontSize(16);d.text("Liverpool Billar Club - Contabilidad",14,16);d.setFontSize(10);d.text(titulo+" · generado "+fecha(Date.now()),14,23);let y=30;
+for(const[n,f]of Object.entries(hojas)){if(y>260){d.addPage();y=16}d.setFontSize(13);d.text(n,14,y);d.autoTable({startY:y+3,head:[f[0]],body:f.slice(1).map(r=>r.map(c=>c??"")),theme:"grid",headStyles:{fillColor:[126,203,240],textColor:20},styles:{fontSize:9}});y=d.lastAutoTable.finalY+12}d.save("liverpool-"+titulo.replace(/ /g,"-")+".pdf")};
 setInterval(torneo,20000);
 const tabs=[...$("tabs").children],hojasT=[...document.querySelectorAll(".tab")];
 async function cotis(){if(!tk)return;try{const d=await req("cotizaciones?order=creada.desc"),l=$("ql");l.innerHTML=d.length?"":"No hay solicitudes.";d.forEach(x=>{const c=el("div","","c");c.append(el("b",x.datos.empresa||x.datos.contacto));for(const[k,t]of[["tipo_evento","Evento"],["ruc","RUC"],["contacto","Contacto"],["celular","Celular"],["email","Correo"],["fecha","Fecha"],["personas","Personas"],["detalle","Detalle"]])c.append(el("div",t+": "+(x.datos[k]||"-")));l.append(c)})}catch(e){$("msg").textContent=/fetch|network|load failed/i.test(e.message)?"":e.message}}
