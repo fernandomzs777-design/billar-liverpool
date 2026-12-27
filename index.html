@@ -338,14 +338,20 @@ addEventListener("pageshow",()=>{if($("fe").value!=hoyPeru()){$("fe").value=hoyP
 document.querySelectorAll(".gana button").forEach(b=>b.onclick=()=>{g.querySelector("img").src=b.querySelector("img").src;g.querySelector("h3").textContent=b.querySelector("span").textContent;g.querySelector("p").textContent=b.dataset.f;g.hidden=false;document.body.style.overflow="hidden"});
 g.querySelector("button").onclick=cierra;g.onclick=e=>{if(e.target==g)cierra()}}
 
-function cuadroDe(q,marcar){const b=document.createElement("div");b.className="br";const R=q.r.length;
-q.r.slice(0,-1).forEach((ronda,k)=>{const col=document.createElement("div"),t=document.createElement("small");t.textContent=["Final","Semifinales","Cuartos","Octavos"][R-2-k]||"Ronda "+(k+1);col.append(t);
-for(let i=0;i<ronda.length;i+=2){const p=document.createElement("div");p.className="p";for(const m of[i,i+1]){const id=ronda[m],gano=id!=null&&q.r[k+1][i/2]===id,f=document.createElement(marcar?"label":"span"),n=document.createElement("b");n.style.fontWeight="inherit";n.textContent=id==null?(k==0?"Pase libre":"—"):q.j[id];f.append(n);if(gano)f.className="w";
-if(marcar&&id!=null&&ronda[m^1]!=null){const c=document.createElement("input");c.type="checkbox";c.checked=gano;c.setAttribute("aria-label","Ganó "+q.j[id]);c.onchange=()=>marcar(k,m,c.checked);f.append(c)}else if(gano){const v=document.createElement("i");v.textContent="✓";f.append(v)}p.append(f)}col.append(p)}b.append(col)});return b}
+const E=(q,k,m)=>{const x=(q.x||[]).find(x=>x.k==k&&x.m==m);return x?x.g:q.r[k][m]};
+function cuadroDe(q,marcar,extra){const w=document.createElement("div"),b=document.createElement("div");w.className="cq";b.className="br";w.append(b);const R=q.r.length;
+const fila=(txt,gano,cambia,id)=>{const f=document.createElement(cambia?"label":"span");f.append(txt+(gano&&!cambia?" ✓":""));if(gano)f.className="w";if(cambia){const c=document.createElement("input");c.type="checkbox";c.checked=gano;c.setAttribute("aria-label","Ganó "+q.j[id]);c.onchange=()=>cambia(c.checked);f.append(c)}return f};
+q.r.slice(0,-1).forEach((ronda,k)=>{const col=document.createElement("div"),t=document.createElement("small");t.textContent=["Final","Semifinales","Cuartos","Octavos","16avos","32avos","64avos"][R-2-k]||"Ronda "+(k+1);col.append(t);
+for(let i=0;i<ronda.length;i+=2){const p=document.createElement("div");p.className="p";for(const m of[i,i+1]){const id=E(q,k,m),x=(q.x||[]).find(x=>x.k==k&&x.m==m);
+const txt=id!=null?q.j[id]:x?"Repechaje pendiente":k==0?"Pase libre":"—";
+p.append(fila(txt,id!=null&&q.r[k+1][i/2]===id,marcar&&id!=null&&E(q,k,m^1)!=null?si=>marcar(k,m,si):null,id))}col.append(p)}b.append(col)});
+const ex=[...(q.d||[]).map(d=>[d,d.a,d.b,"Entre recompras"]),...(q.x||[]).map(x=>[x,q.r[x.k][x.m],x.b,"Repechaje"])];
+for(const[o,a,c,n]of ex){const t=document.createElement("small"),p=document.createElement("div");t.textContent=n;p.className="p";for(const id of[a,c])p.append(fila(q.j[id],o.g===id,extra?si=>extra(o,id,si):null,id));w.append(t,p)}
+return w}
 ;(async()=>{try{const d=await api("torneos?select=campeon,foto,cuadro,finalizado&finalizado=not.is.null&order=finalizado.desc&limit=12");if(!d.length)return;
 const z=document.querySelector(".gana"),g=document.getElementById("gd");z.textContent="";document.querySelector("#ganadores p").textContent="Toca una foto para ver su competencia.";
 d.forEach(t=>{const b=document.createElement("button"),i=document.createElement("img"),n=document.createElement("span");b.type="button";i.src=t.foto;i.alt="";n.textContent=t.campeon;b.append(i,n);
-b.onclick=()=>{const q=t.cuadro,c=q.r[q.r.length-1][0],v=[];q.r.slice(0,-1).forEach((x,k)=>{const m=x.indexOf(c);if(m>=0&&x[m^1]!=null)v.push(q.j[x[m^1]])});
+b.onclick=()=>{const q=t.cuadro,c=q.r[q.r.length-1][0],v=[];q.r.slice(0,-1).forEach((r,k)=>r.forEach((_,m)=>{const o=E(q,k,m^1);if(E(q,k,m)===c&&q.r[k+1][m>>1]===c&&o!=null)v.push(q.j[o])}));(q.d||[]).forEach(d=>{if(d.g===c)v.push(q.j[d.a==c?d.b:d.a])});(q.x||[]).forEach(x=>{if(x.g===c)v.push(q.j[x.b==c?q.r[x.k][x.m]:x.b])});
 g.querySelector("img").src=t.foto;g.querySelector("h3").textContent=t.campeon;const p=g.querySelector("p");p.textContent=new Date(t.finalizado).toLocaleDateString("es-PE",{day:"numeric",month:"long",year:"numeric",timeZone:"America/Lima"})+(v.length?" · Venció a: "+v.join(", "):"");
-g.querySelector(".br")?.remove();p.after(cuadroDe(q));g.hidden=false;document.body.style.overflow="hidden"};z.append(b)})}catch(e){}})();
+g.querySelector(".cq")?.remove();p.after(cuadroDe(q));g.hidden=false;document.body.style.overflow="hidden"};z.append(b)})}catch(e){}})();
 </script></body></html>
