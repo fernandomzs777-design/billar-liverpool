@@ -20,7 +20,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;hei
 <form id="login"><input id="em" type="email" placeholder="Correo" required><input id="pw" type="password" placeholder="Contraseña" required><button>Entrar</button></form>
 <main id="app" hidden><button type="button" id="xl" hidden>Ver cuadros</button><button type="button" id="bm" aria-label="Mensajes" hidden><svg viewBox="0 0 32 28" width="30" height="27" aria-hidden="true"><path d="M20 9c6 0 10 3 10 8 0 3-2 5-4 6l2 4-7-3h-3c-4 0-7-2-8-5 7 0 12-3 10-10z" fill="currentColor"/><path d="M9 2h7c4 0 7 3 7 7s-3 7-7 7h-5l-7 4 2-5c-3-1-4-3-4-6 0-4 3-7 7-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.500" cy="9" r="1.400" fill="currentColor"/><circle cx="12.500" cy="9" r="1.400" fill="currentColor"/><circle cx="17.500" cy="9" r="1.400" fill="currentColor"/></svg><b id="nm"></b></button><div id="mx" hidden><button type="button" id="cm">← Volver</button><h2>Mensajes</h2><nav id="mtabs"><button type="button" class="on" id="tm">Mensajes de la web</button><button type="button" id="tl2">Libro de reclamaciones</button></nav><div id="ml"></div><div id="rl" hidden></div></div><nav id="tabs"><button type="button" class="on">Reservas</button><button type="button">Inscripciones de torneos</button><button type="button">Cotizaciones</button></nav><div class="tab"><div id="av"></div>
 <div id="bt"></div><select id="sd" hidden></select><h2>Cliente sin reserva</h2><select id="me"></select> <select id="hs"><option value="1">1 hora</option><option value="1.5">1 hora y media</option><option value="2">2 horas</option><option value="2.5">2 horas y media</option><option value="3">3 horas</option></select> <button id="oc">Ocupar ahora</button>
-<h2>Reservas</h2><div id="ls"></div></div><div class="tab" hidden><h2>Torneo universitario</h2><form id="ft"><input id="tn" placeholder="Nombre y apellido" required maxlength="60"><input id="td" placeholder="DNI" inputmode="numeric" required pattern="[0-9]{8}" maxlength="8"><input id="tc" type="tel" placeholder="Celular (opcional)" maxlength="15"><button>Añadir participante</button></form><p id="tr"></p><div id="tl"></div><h2>Encuentros</h2><button type="button" id="gen">Generar encuentros</button><p id="cam" role="status"></p><div id="cua"></div><button type="button" id="fin" hidden>Finalizar</button><div id="fz" hidden><p>Adjunta la foto del campeón</p><input type="file" id="fo" accept="image/*"><img id="pv" alt="" hidden style="max-width:220px;border-radius:12px;display:block;margin:10px auto"><button type="button" id="ok" disabled>OK, publicar</button></div></div><div class="tab" hidden><h2>Cotizaciones de empresas</h2><div id="ql"></div></div>
+<h2>Reservas</h2><div id="ls"></div></div><div class="tab" hidden><h2>Torneo universitario</h2><form id="ft"><input id="tn" placeholder="Nombre y apellido" required maxlength="60"><input id="td" placeholder="DNI" inputmode="numeric" required pattern="[0-9]{8}" maxlength="8"><input id="tc" type="tel" placeholder="Celular (opcional)" maxlength="15"><button>Añadir participante</button></form><p id="tr"></p><div id="tl"></div><h2>Encuentros</h2><button type="button" id="gen">Generar encuentros</button><p id="cam" role="status"></p><div id="cua"></div><button type="button" id="emp" hidden></button><button type="button" id="fin" hidden>Finalizar</button><div id="fz" hidden><p>Adjunta la foto del campeón</p><input type="file" id="fo" accept="image/*"><img id="pv" alt="" hidden style="max-width:220px;border-radius:12px;display:block;margin:10px auto"><button type="button" id="ok" disabled>OK, publicar</button></div></div><div class="tab" hidden><h2>Cotizaciones de empresas</h2><div id="ql"></div></div>
 <div id="vx" hidden><button type="button" id="cx">← Volver</button> <button type="button" id="dx">Descargar PDF</button><div><select id="per"><option value="dia">Diario</option><option value="semana">Semanal</option><option value="mes">Mensual</option><option value="todo">Todo</option></select> <input type="date" id="fd" style="display:inline-block;width:auto"></div><div id="tx"></div></div><button id="out">Salir</button></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -63,15 +63,16 @@ reentrar();setInterval(cargar,20000);setInterval(reentrar,30e5);
 const PRECIO=10,PREMIOS=1400;let hojas={},titulo="";
 async function req(q,method="GET",body){const r=await fetch(U+"/rest/v1/"+q,{method,headers:{apikey:K,Authorization:"Bearer "+tk,"Content-Type":"application/json",Prefer:"return=representation"},body:body&&JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(j.message);return j}
 async function cambiar(q,m,body){try{await req(q,m,body)}catch(e){$("msg").textContent=/fetch|network|load failed/i.test(e.message)?"":e.message}torneo()}
-async function torneo(){if(!tk)return;try{const d=await req("inscripciones?order=creada"),l=$("tl");l.innerHTML="";let total=0;
+const vigentes=()=>req("inscripciones?order=creada");
+async function torneo(){if(!tk)return;try{const d=await vigentes(),l=$("tl");l.innerHTML="";let total=0;
 d.forEach(x=>{const m=x.pagado?PRECIO*(1+x.recompras):0;total+=m;const c=el("div","","c "+(x.pagado?"llego":""));c.append(el("b",x.nombre),el("div",(x.dni?"DNI "+x.dni+" · ":"")+(x.celular?x.celular+" · ":"")+(x.pagado?"Pagó S/"+m+(x.recompras?" · Recompras: "+x.recompras:""):"Falta pagar")));
 const b=(t,fn)=>{const n=el("button",t);n.type="button";n.onclick=fn;c.append(n)},q="inscripciones?id=eq."+x.id;
-if(!x.pagado)b("Pagó",()=>cambiar(q,"PATCH",{pagado:true}));else{b("Recompró",()=>confirm("¿Registrar recompra de "+x.nombre+"?")&&cambiar(q,"PATCH",{recompras:x.recompras+1}));if(x.recompras)b("Deshacer recompra",()=>cambiar(q,"PATCH",{recompras:x.recompras-1}))}
+if(!x.pagado)b("Pagó",()=>cambiar(q,"PATCH",{pagado:true}));else{b("Recompró",()=>recompra(x));if(x.recompras)b("Deshacer recompra",()=>deshacer(x))}
 b("Quitar",()=>confirm("¿Quitar a "+x.nombre+"?")&&cambiar(q,"DELETE"));l.append(c)});
 $("tr").textContent=d.filter(x=>x.pagado).length+" pagaron · Recaudado: S/"+total}catch(e){$("msg").textContent=/fetch|network|load failed/i.test(e.message)?"":e.message}}
 $("ft").onsubmit=async e=>{e.preventDefault();await cambiar("inscripciones","POST",{nombre:$("tn").value.trim(),dni:$("td").value,celular:$("tc").value.trim()});e.target.reset()};
 const fecha=d=>new Date(d).toLocaleString("es-PE",{timeZone:"America/Lima"});
-$("xl").onclick=async()=>{try{const t=await req("inscripciones?order=creada"),r=await req("reservas?estado=in.(pagada,llego)&order=inicio"),ms=await req("mesas");
+$("xl").onclick=async()=>{try{let h=[];try{h=(await req("inscripciones_historial?select=datos")).map(y=>y.datos)}catch(e){}const t=h.concat(await req("inscripciones?order=creada")),r=await req("reservas?estado=in.(pagada,llego)&order=inicio"),ms=await req("mesas");
 const dl=(d,h)=>new Date(new Date(d).getTime()-h*36e5).toISOString().slice(0,10);if(!$("fd").value)$("fd").value=dl(Date.now(),5);
 const f=$("fd").value,per=$("per").value,base=new Date(f+"T12:00:00Z");base.setUTCDate(base.getUTCDate()-(base.getUTCDay()+6)%7);const ini=base.toISOString().slice(0,10);base.setUTCDate(base.getUTCDate()+6);const fin=base.toISOString().slice(0,10);
 const en=d=>per=="todo"||(per=="dia"?d==f:per=="mes"?d.slice(0,7)==f.slice(0,7):d>=ini&&d<=fin);
@@ -88,26 +89,55 @@ $("dx").onclick=()=>{if(!window.jspdf)return alert("No cargó la librería de PD
 for(const[n,f]of Object.entries(hojas)){if(y>260){d.addPage();y=16}d.setFontSize(13);d.text(n,14,y);d.autoTable({startY:y+3,head:[f[0]],body:f.slice(1).map(r=>r.map(c=>c??"")),theme:"grid",headStyles:{fillColor:[126,203,240],textColor:20},styles:{fontSize:9}});y=d.lastAutoTable.finalY+12}d.save("liverpool-"+titulo.replace(/ /g,"-")+".pdf")};
 setInterval(torneo,20000);
 
-function cuadroDe(q,marcar){const b=document.createElement("div");b.className="br";const R=q.r.length;
-q.r.slice(0,-1).forEach((ronda,k)=>{const col=document.createElement("div"),t=document.createElement("small");t.textContent=["Final","Semifinales","Cuartos","Octavos"][R-2-k]||"Ronda "+(k+1);col.append(t);
-for(let i=0;i<ronda.length;i+=2){const p=document.createElement("div");p.className="p";for(const m of[i,i+1]){const id=ronda[m],gano=id!=null&&q.r[k+1][i/2]===id,f=document.createElement(marcar?"label":"span"),n=document.createElement("b");n.style.fontWeight="inherit";n.textContent=id==null?(k==0?"Pase libre":"—"):q.j[id];f.append(n);if(gano)f.className="w";
-if(marcar&&id!=null&&ronda[m^1]!=null){const c=document.createElement("input");c.type="checkbox";c.checked=gano;c.setAttribute("aria-label","Ganó "+q.j[id]);c.onchange=()=>marcar(k,m,c.checked);f.append(c)}else if(gano){const v=document.createElement("i");v.textContent="✓";f.append(v)}p.append(f)}col.append(p)}b.append(col)});return b}
-
+const E=(q,k,m)=>{const x=(q.x||[]).find(x=>x.k==k&&x.m==m);return x?x.g:q.r[k][m]};
+function cuadroDe(q,marcar,extra){const w=document.createElement("div"),b=document.createElement("div");w.className="cq";b.className="br";w.append(b);const R=q.r.length;
+const fila=(txt,gano,cambia,id)=>{const f=document.createElement(cambia?"label":"span");f.append(txt+(gano&&!cambia?" ✓":""));if(gano)f.className="w";if(cambia){const c=document.createElement("input");c.type="checkbox";c.checked=gano;c.setAttribute("aria-label","Ganó "+q.j[id]);c.onchange=()=>cambia(c.checked);f.append(c)}return f};
+q.r.slice(0,-1).forEach((ronda,k)=>{const col=document.createElement("div"),t=document.createElement("small");t.textContent=["Final","Semifinales","Cuartos","Octavos","16avos","32avos","64avos"][R-2-k]||"Ronda "+(k+1);col.append(t);
+for(let i=0;i<ronda.length;i+=2){const p=document.createElement("div");p.className="p";for(const m of[i,i+1]){const id=E(q,k,m),x=(q.x||[]).find(x=>x.k==k&&x.m==m);
+const txt=id!=null?q.j[id]:x?"Repechaje pendiente":k==0?"Pase libre":"—";
+p.append(fila(txt,id!=null&&q.r[k+1][i/2]===id,marcar&&id!=null&&E(q,k,m^1)!=null?si=>marcar(k,m,si):null,id))}col.append(p)}b.append(col)});
+const ex=[...(q.d||[]).map(d=>[d,d.a,d.b,"Entre recompras"]),...(q.x||[]).map(x=>[x,q.r[x.k][x.m],x.b,"Repechaje"])];
+for(const[o,a,c,n]of ex){const t=document.createElement("small"),p=document.createElement("div");t.textContent=n;p.className="p";for(const id of[a,c])p.append(fila(q.j[id],o.g===id,extra?si=>extra(o,id,si):null,id));w.append(t,p)}
+return w}
 let tor=null,foto="",ocupado=false;
-function pintaT(){const q=tor&&tor.cuadro,c=$("cua");c.textContent="";const g=q?q.r[q.r.length-1][0]:null;if(q)c.append(cuadroDe(q,marcar));$("cam").textContent=g!=null?"Campeón: "+q.j[g]:"";$("fin").hidden=g==null;if(g==null)$("fz").hidden=true}
 async function leeT(){if(!tk||ocupado)return;try{const d=await req("torneos?finalizado=is.null&order=id.desc&limit=1");if(ocupado)return;tor=d[0]||null;pintaT()}catch(e){$("cam").textContent="Falta ejecutar torneos.sql en Supabase."}}
 async function guardaT(){ocupado=true;pintaT();try{const j=await req("torneos?id=eq."+tor.id,"PATCH",{cuadro:tor.cuadro});if(!j.length)throw Error("sin permiso")}catch(e){$("msg").textContent="No se guardó el cambio: "+e.message}ocupado=false}
-function marcar(k,m,si){const r=tor.cuadro.r,id=r[k][m];let i=m>>1;const antes=r[k+1][i],nuevo=si?id:null;r[k+1][i]=nuevo;if(antes!=null&&antes!==nuevo)for(let j=k+2;j<r.length;j++){i>>=1;if(r[j][i]===antes)r[j][i]=null}guardaT()}
-$("gen").onclick=async()=>{try{const j=(await req("inscripciones?order=creada")).filter(x=>x.pagado).map(x=>x.nombre);
+
+function vivo(q,id){return q.w.includes(id)||q.d.some(d=>d.g==null&&(d.a==id||d.b==id))||q.x.some(x=>x.g==null&&(x.b==id||q.r[x.k][x.m]==id))||q.r.some((r,k)=>r.some((_,m)=>E(q,k,m)===id&&(k==q.r.length-1||q.r[k+1][m>>1]==null)))}
+const azar=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
+// mete a un recomprado contra alguien al azar de la ronda actual
+function enganchar(q,id){for(let k=0;k<q.r.length-1;k++){const c=q.r[k].map((_,m)=>m).filter(m=>E(q,k,m)!=null&&q.r[k+1][m>>1]==null&&!q.x.some(x=>x.k==k&&x.m==m));if(c.length){q.x.push({k,m:c[azar(c.length)],b:id,g:null});return true}}return false}
+const listo=q=>{q.d=q.d||[];q.x=q.x||[];q.w=q.w||[];return q};
+function pintaT(){const q=tor&&listo(tor.cuadro),c=$("cua");c.textContent="";const g=q?q.r[q.r.length-1][0]:null;if(q)c.append(cuadroDe(q,marcar,extra));
+const pend=q&&(q.w.length||q.d.some(d=>d.g==null)||q.x.some(x=>x.g==null));
+$("emp").hidden=!(q&&q.w.length);if(q&&q.w.length)$("emp").textContent="Emparejar recompras ("+q.w.map(i=>q.j[i]).join(", ")+")";
+$("cam").textContent=g!=null?"Campeón: "+q.j[g]:"";$("fin").hidden=g==null||!!pend;if(g==null||pend)$("fz").hidden=true}
+function marcar(k,m,si){const q=tor.cuadro,r=q.r,id=E(q,k,m);let i=m>>1;const antes=r[k+1][i],nuevo=si?id:null;
+const afect=[];if(antes!=null&&antes!==nuevo){let n=i;for(let j=k+1;j<r.length;j++,n>>=1)if(r[j][n]===antes)afect.push([j,n])}
+if(q.x.some(x=>x.g!=null&&afect.some(([j,n])=>x.k==j&&x.m==n))){alert("Primero desmarca el repechaje de esa casilla.");return pintaT()}
+q.x=q.x.filter(x=>{const fuera=afect.some(([j,n])=>x.k==j&&x.m==n);if(fuera)q.w.push(x.b);return!fuera});
+for(const[j,n]of afect)r[j][n]=null;r[k+1][i]=nuevo;guardaT()}
+function extra(o,id,si){const q=tor.cuadro;if(o.k!=null){if(q.r[o.k+1][o.m>>1]!=null){alert("Primero desmarca la partida siguiente.");return pintaT()}o.g=si?id:null}
+else{const antes=o.g;if(antes!=null){if(q.w.includes(antes))q.w.splice(q.w.indexOf(antes),1);else{const n=q.x.findIndex(x=>x.b==antes&&x.g==null);if(n<0){alert("Ese resultado ya se usó en el cuadro.");return pintaT()}q.x.splice(n,1)}}o.g=si?id:null;if(si&&!enganchar(q,id))q.w.push(id)}guardaT()}
+$("emp").onclick=()=>{const q=tor.cuadro;for(let i=q.w.length-1;i>0;i--){const a=azar(i+1);[q.w[i],q.w[a]]=[q.w[a],q.w[i]]}
+while(q.w.length>1)q.d.push({a:q.w.shift(),b:q.w.shift(),g:null});if(q.w.length&&enganchar(q,q.w[0]))q.w.shift();guardaT()};
+async function recompra(x){const q=tor&&listo(tor.cuadro),id=q?q.j.indexOf(x.nombre):-1;
+if(id>=0&&(vivo(q,id)||q.r[q.r.length-1][0]!=null))return alert(x.nombre+" solo puede recomprar después de perder y antes de que haya campeón.");
+if(!confirm("¿Registrar recompra de "+x.nombre+"?"))return;await cambiar("inscripciones?id=eq."+x.id,"PATCH",{recompras:x.recompras+1});if(id>=0){q.w.push(id);await guardaT()}}
+async function deshacer(x){const q=tor&&listo(tor.cuadro),id=q?q.j.indexOf(x.nombre):-1;
+if(id>=0){const d=q.d.find(d=>d.g==null&&(d.a==id||d.b==id)),n=q.x.findIndex(y=>y.b==id&&y.g==null);
+if(q.w.includes(id))q.w.splice(q.w.indexOf(id),1);else if(d){q.d.splice(q.d.indexOf(d),1);q.w.push(d.a==id?d.b:d.a)}else if(n>=0)q.x.splice(n,1);else if(q.d.some(d=>d.a==id||d.b==id)||q.x.some(y=>y.b==id))return alert("Esa recompra ya jugó.")}
+await cambiar("inscripciones?id=eq."+x.id,"PATCH",{recompras:x.recompras-1});if(id>=0)await guardaT()}
+$("gen").onclick=async()=>{try{const j=(await vigentes()).filter(x=>x.pagado).map(x=>x.nombre);
 if(j.length<2||j.length%2)return alert("Se necesita un número par de participantes que ya pagaron. Ahora hay "+j.length+".");
 if(tor&&!confirm("Ya hay encuentros. ¿Sortear de nuevo? Se pierden los resultados."))return;
 const o=j.map((_,i)=>i);for(let i=o.length-1;i>0;i--){const a=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[o[i],o[a]]=[o[a],o[i]]}
 let n=2;while(n<o.length)n*=2;const libres=n-o.length,uno=[];let p=0;for(let i=0;i<n/2;i++)uno.push(o[p++],i<libres?null:o[p++]);
 const r=[uno];for(let t=n/2;t>=1;t/=2)r.push(Array(t).fill(null));if(n>2)for(let i=0;i<libres;i++)r[1][i]=uno[2*i];
-const cuadro={j,r};tor=(tor?await req("torneos?id=eq."+tor.id,"PATCH",{cuadro}):await req("torneos","POST",{cuadro}))[0];pintaT()}catch(e){$("msg").textContent=e.message}};
+const cuadro={j,r,d:[],x:[],w:[]};tor=(tor?await req("torneos?id=eq."+tor.id,"PATCH",{cuadro}):await req("torneos","POST",{cuadro}))[0];pintaT()}catch(e){$("msg").textContent=e.message}};
 $("fin").onclick=()=>{$("fz").hidden=false;$("fz").scrollIntoView()};
 $("fo").onchange=()=>{const f=$("fo").files[0];if(!f)return;const im=new Image();im.onload=()=>{const k=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);foto=c.toDataURL("image/jpeg",.8);$("pv").src=foto;$("pv").hidden=false;$("ok").disabled=false;URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)};
-$("ok").onclick=async()=>{const q=tor.cuadro,campeon=q.j[q.r[q.r.length-1][0]];$("ok").disabled=true;try{const j=await req("torneos?id=eq."+tor.id,"PATCH",{campeon,foto,cuadro:q,finalizado:new Date().toISOString()});if(!j.length)throw Error("sin permiso");tor=null;foto="";$("fo").value="";$("pv").hidden=true;pintaT();$("cam").textContent="Publicado en Nuestros ganadores: "+campeon}catch(e){$("ok").disabled=false;$("msg").textContent="No se publicó: "+e.message}};
+$("ok").onclick=async()=>{const q=tor.cuadro,campeon=q.j[q.r[q.r.length-1][0]];$("ok").disabled=true;try{const j=await req("torneos?id=eq."+tor.id,"PATCH",{campeon,foto,cuadro:q,finalizado:new Date().toISOString()});if(!j.length)throw Error("sin permiso");tor=null;foto="";$("fo").value="";$("pv").hidden=true;pintaT();torneo();$("cam").textContent="Publicado en Nuestros ganadores: "+campeon}catch(e){$("ok").disabled=false;$("msg").textContent="No se publicó: "+e.message}};
 setInterval(leeT,20000);
 const tabs=[...$("tabs").children],hojasT=[...document.querySelectorAll(".tab")];
 const ficha=(x,campos)=>{const c=el("div","","c");c.append(el("b",x.datos.empresa||x.datos.contacto));for(const[k,t]of campos)c.append(el("div",t+": "+(x.datos[k]||"-")));if(x.datos.celular){const w=el("a","Escribir por WhatsApp");w.href="https://wa.me/51"+x.datos.celular;w.target="_blank";w.style.cssText="display:block;color:#7ecbf0;margin:6px 0";c.append(w)}c.append(el("small",new Date(x.creada).toLocaleString("es-PE",{timeZone:"America/Lima"})));return c};
