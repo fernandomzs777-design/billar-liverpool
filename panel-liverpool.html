@@ -43,6 +43,8 @@ async function estado(id,v){try{const j=await api("?id=eq."+id,"PATCH",{estado:v
 async function cargar(){if(!tk)return;try{
 const ids=Object.keys(T);if(!ids.length)return;const d=(await api("?select=*&estado=neq.cancelada&order=inicio&mesa_id=in.("+ids+")&fin=gt."+new Date().toISOString())).filter(x=>T[x.mesa_id]);
 const l=$("ls"),a=$("av");l.innerHTML=a.innerHTML="";if(!d.length)l.textContent="No hay reservas activas.";
+const grupo=x=>x.estado!="pendiente"?1:Date.now()-Date.parse(x.creada)>9e5?2:0;
+d.sort((p,q)=>grupo(p)-grupo(q)||(grupo(p)==0?Date.parse(p.creada)-Date.parse(q.creada):0));
 d.forEach(x=>{const vencida=x.estado=="pendiente"&&Date.now()-Date.parse(x.creada)>9e5,falta=Date.parse(x.inicio)-Date.now();
 if(x.estado=="pagada"&&falta<72e5)a.append(el("div","Guardar Mesa "+T[x.mesa_id].numero+" para las "+hora(x.inicio)+" ("+x.nombre+")","av"));
 const c=el("div","","c "+x.estado);c.append(el("b","Mesa "+T[x.mesa_id].numero+" | "+dia(x.inicio)+" | "+hora(x.inicio)+" a "+hora(x.fin)),el("div",x.nombre+" | "+x.whatsapp+" | S/ "+x.monto),el("div",x.codigo+" | "+(vencida?"venció sin pagar":{pendiente:"por pagar",pagada:"pagada",llego:"en mesa"}[x.estado])));
