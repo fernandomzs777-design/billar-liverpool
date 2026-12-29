@@ -354,4 +354,39 @@ d.forEach(t=>{const b=document.createElement("button"),i=document.createElement(
 b.onclick=()=>{const q=t.cuadro,c=q.r[q.r.length-1][0],v=[];q.r.slice(0,-1).forEach((r,k)=>r.forEach((_,m)=>{const o=E(q,k,m^1);if(E(q,k,m)===c&&q.r[k+1][m>>1]===c&&o!=null)v.push(q.j[o])}));(q.d||[]).forEach(d=>{if(d.g===c)v.push(q.j[d.a==c?d.b:d.a])});(q.x||[]).forEach(x=>{if(x.g===c)v.push(q.j[x.b==c?q.r[x.k][x.m]:x.b])});
 g.querySelector("img").src=t.foto;g.querySelector("h3").textContent=t.campeon;const p=g.querySelector("p");p.textContent=new Date(t.finalizado).toLocaleDateString("es-PE",{day:"numeric",month:"long",year:"numeric",timeZone:"America/Lima"})+(v.length?" · Venció a: "+v.join(", "):"");
 g.querySelector(".cq")?.remove();p.after(cuadroDe(q));g.hidden=false;document.body.style.overflow="hidden"};z.append(b)})}catch(e){}})();
+</script><style>
+body:has(#cta:not([hidden])):has(#hola:not([hidden])) #bc{display:none!important}
+#f,#fi{box-sizing:border-box;width:min(340px,calc(100vw - 48px))!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important;padding-left:0!important;padding-right:0!important}
+#f input:not([type=checkbox]),#fi input:not([type=checkbox]){box-sizing:border-box;width:100%!important;height:42px!important}
+#f #go,#fi button.glass{display:block;margin:14px auto!important;min-width:0;padding:10px 26px!important;font:600 16px Figtree,system-ui,sans-serif!important;border:0!important;box-shadow:none!important;background:#ffffff1a!important;color:#fff!important}
+#v3{display:block;width:100%;max-width:420px;height:300px;margin:6px auto 0;touch-action:none;cursor:grab}
+#v3n{text-align:center;font-size:13px;color:#c9d3e3;margin:0 0 16px}
+</style><script>
+(()=>{const cv=document.createElement("canvas");cv.id="v3";cv.setAttribute("aria-label","Vista 3D del salón. Arrastra para girar.");
+const n=document.createElement("p");n.id="v3n";n.textContent="Arrastra para girar · pellizca para acercar";
+const ref=document.getElementById("paso2");ref.before(cv,n);
+let a=0,p=.75,z=1;const P=new Map();
+function draw(){const W=cv.clientWidth,H=cv.clientHeight;if(!W||!M.length)return;const d=devicePixelRatio||1;cv.width=W*d;cv.height=H*d;const g=cv.getContext("2d");g.scale(d,d);
+const ca=Math.cos(a),sa=Math.sin(a),cp=Math.cos(p),sp=Math.sin(p),F=Math.min(W,H*1.25)*1.28*z;
+const pr=(x,y,h)=>{const X=x*ca-y*sa,Y=x*sa+y*ca,D=9-Y*cp-h*sp,V=Y*sp-h*cp;return[W/2+F*X/D,H/2+F*V/D,D]};
+const poly=(pts,c,s)=>{g.beginPath();pts.forEach((q,i)=>{const[x,y]=pr(...q);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.fillStyle=c;g.fill();if(s){g.strokeStyle=s;g.lineWidth=2;g.stroke()}};
+const rect=(x,y,w,l,h)=>[[x-w,y-l,h],[x+w,y-l,h],[x+w,y+l,h],[x-w,y+l,h]];
+const box=(x,y,w,l,h0,h1,top,side)=>{const b=rect(x,y,w,l,h0),t=rect(x,y,w,l,h1),N=[[0,-1],[1,0],[0,1],[-1,0]];for(let i=0;i<4;i++){const[nx,ny]=N[i];if(nx*sa+ny*ca>0){const j=(i+1)%4;poly([b[i],b[j],t[j],t[i]],side)}}poly(t,top)};
+poly(rect(0,0,2.5,3.1,0),"#1b2740","#c9bfa6");
+for(let i=-2;i<3;i++){poly(rect(i,0,.008,3.1,0),"#ffffff14")}
+M.map(m=>{const[f,c]=POS[m.numero];return{m,x:(c-2)*1.55,y:(f-2.5)*1.4}}).sort((u,v)=>(u.x*sa+u.y*ca)-(v.x*sa+v.y*ca)).forEach(({m,x,y})=>{
+const sel=mesa&&mesa.id==m.id,cl=m.pano=="verde"?"#178a45":"#1668d6";
+poly(rect(x,y,.62,.55,.005),"#0005");
+[[-1,-1],[1,-1],[-1,1],[1,1]].map(([i,j])=>[x+i*.45,y+j*.37]).sort((u,v)=>(u[0]*sa+u[1]*ca)-(v[0]*sa+v[1]*ca)).forEach(([X,Y])=>box(X,Y,.06,.06,0,.34,"#4a321d","#3a2716"));
+box(x,y,.57,.49,.34,.52,"#7a5532","#55391f");
+poly(rect(x,y,.47,.39,.522),cl,sel?"#fff":null);
+[[-.47,-.39],[0,-.39],[.47,-.39],[-.47,.39],[0,.39],[.47,.39]].forEach(([i,j])=>{const q=pr(x+i,y+j,.525);g.beginPath();g.arc(q[0],q[1],F*.045/q[2],0,7);g.fillStyle="#05080d";g.fill()});
+[[-.2,0,"#fff"],[.14,0,"#e8b923"],[.23,-.07,"#c62f2f"],[.23,.07,"#111"]].forEach(([i,j,k])=>{const q=pr(x+i,y+j,.56);g.beginPath();g.arc(q[0],q[1],F*.04/q[2],0,7);g.fillStyle=k;g.fill()});
+const q=pr(x,y,.95);g.font="700 14px system-ui";g.textAlign="center";g.textBaseline="middle";g.beginPath();g.arc(q[0],q[1],11,0,7);g.fillStyle=sel?"#fff":"#000a";g.fill();g.fillStyle=sel?"#111":"#fff";g.fillText(m.numero,q[0],q[1])});
+const e=pr(0,3.4,0),b=pr(0,-3.4,0);g.font="12px system-ui";g.fillStyle="#c9bfa6";g.fillText("ENTRADA",e[0],e[1]);g.fillText("FONDO",b[0],b[1])}
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY])};
+cv.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;const q=[e.clientX,e.clientY];if(P.size==1){a+=(q[0]-o[0])*.01;p=Math.min(1.5,Math.max(.3,p+(q[1]-o[1])*.007))}else{const r=[...P].find(([i])=>i!=e.pointerId)[1],D=u=>Math.hypot(u[0]-r[0],u[1]-r[1]);z=Math.min(2,Math.max(.6,z*D(q)/(D(o)||1)))}P.set(e.pointerId,q);draw()};
+cv.onpointerup=cv.onpointercancel=e=>P.delete(e.pointerId);
+new ResizeObserver(draw).observe(cv);
+const old=pintar;pintar=function(){old();draw()};})();
 </script></body></html>
