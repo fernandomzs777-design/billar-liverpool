@@ -169,7 +169,7 @@ body:has(#cta:not([hidden]))>.barra{display:flex!important;transform:none!import
 #gd h3{margin:12px 0 2px}#gd button{margin:12px auto 0;display:block;background:none;color:#fff;border:1px solid #ffffff60;border-radius:99px;padding:6px 16px;font-size:13px}
 .br{display:flex;gap:12px;overflow-x:auto;text-align:left;padding:6px 0 12px}.br>div{display:flex;flex-direction:column;justify-content:space-around;gap:10px;min-width:150px;flex:1}.br small{display:block;text-align:center;color:#7ecbf0;font-weight:700}.br .p{background:#fff;color:#111;border-radius:6px;overflow:hidden}.br label,.br span{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0;padding:7px 8px;font-size:14px;color:#111;min-height:34px}.br label+label,.br span+span{border-top:1px solid #0002}.br .w{background:#f3e2b0;font-weight:700}.br input{width:22px;height:22px;flex:none;margin:0}
 #gd>div{max-height:92dvh;overflow:auto}
-</style></head><body>
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Covered+By+Your+Grace&family=Hanken+Grotesk:wght@400;700&family=League+Gothic&family=Limelight&display=swap"></head><body>
 <nav class="barra"><a href="#sede">Reservar</a><a href="#torneos">Torneos</a><a href="#empresas">Cotizaciones</a><button type="button" id="bc">Mi cuenta</button></nav><header><h1 aria-label="Liverpool">LIVER<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#111" stroke="#f6f0e2" stroke-width="2"/><circle cx="20" cy="17" r="9" fill="#f6f0e2"/><text x="20" y="22" font-size="14" text-anchor="middle" fill="#111" font-family="serif">8</text></svg>POOL</h1><p class="club">Billar Club</p><p class="lugar">NUEVO CHIMBOTE</p></header>
 <section id="reservar"><div class="revista"><svg viewBox="128 256 768 598" fill="#fff" aria-hidden="true"><path d="M469 256v44c0 34-16 59-45 70-40 15-68 38-92 65-17 22-29 49-33 77h170v256c0 47-38 85-85 85H128V682c0-113 36-227 101-309 25-31 62-60 100-83 45-20 85-27 140-34z"/><path transform="translate(427 0)" d="M469 256v44c0 34-16 59-45 70-40 15-68 38-92 65-17 22-29 49-33 77h170v256c0 47-38 85-85 85H128V682c0-113 36-227 101-309 25-31 62-60 100-83 45-20 85-27 140-34z"/></svg><p>Somos un club de billar en Nuevo Chimbote, diseñado para quienes disfrutan del buen juego, el orden y un ambiente cercano. Creamos un espacio moderno y cómodo donde cada partida se vive sin contratiempos, respaldado por nuestra presencia activa dentro de la comunidad local.</p></div><h2 class="tit" id="sede">Elige tu sede</h2><button type="button" data-s="marina">Av. La Marina</button><button type="button" data-s="pacifico">Av. Pacífico</button>
 <div id="zona" hidden><div class="tramo t-gris"><label>Día<input type="date" id="fe"></label><label>Duración<select id="du"><option value="1">1h</option><option value="1.5">1h 30min</option><option value="2">2h</option><option value="2.5">2h 30min</option><option value="3">3h</option></select></label></div>
@@ -419,14 +419,36 @@ const old=pintar;pintar=function(){old();draw()};})();
 #menu #mnx{position:absolute!important;top:4px!important;right:6px!important;width:24px!important;height:24px!important;padding:0!important;margin:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;font-size:15px!important;color:#fff}</style><script>(()=>{const m=document.getElementById("menu"),b=document.getElementById("bc");
 function pega(){if(m.hidden)return;const r=b.getBoundingClientRect(),d=4;m.style.setProperty("top",r.bottom+12+"px","important");m.style.setProperty("right",d+"px","important");m.style.setProperty("left","auto","important");m.style.setProperty("--fl",Math.max(10,document.documentElement.clientWidth-d-(r.left+r.right)/2-6)+"px");m.style.visibility=r.bottom<0||!r.width?"hidden":""}
 new MutationObserver(pega).observe(m,{attributes:true,attributeFilter:["hidden"]});addEventListener("scroll",pega,{passive:true});addEventListener("resize",pega);pega()})();</script><style>#menu{width:min(276px,86vw)!important;padding:12px 28px!important}
-#menu #mnx{left:auto!important;right:6px!important;top:4px!important;width:15px!important;height:18px!important;font-size:11px!important;line-height:18px!important}</style><style>#torneos[data-off]>:not(.corona):not(h2){display:none!important}</style>
+#menu #mnx{left:auto!important;right:6px!important;top:4px!important;width:15px!important;height:18px!important;font-size:11px!important;line-height:18px!important}</style><style>
+#torneos[data-off]{display:none!important}
+#ganadores .gana img{box-shadow:0 0 0 1px #ffffffb0,0 0 16px 3px #ffffff59}
+#cuenta{text-align:center;margin:16px 0}#cuenta .n{display:flex;justify-content:center;gap:18px;font:38px Limelight,serif}#cuenta small{display:block;font:13px 'Hanken Grotesk',sans-serif}
+.mano{font-family:'Covered By Your Grace',cursive!important;font-size:24px}
+#torneos.espera #ins,#torneos.espera #fi{display:none!important}
+body,input,select,button,textarea,p{font-family:'Hanken Grotesk',system-ui,sans-serif!important}
+h2,h2.tit,#ganadores h2{font-family:'League Gothic',Impact,sans-serif!important;text-transform:uppercase;font-size:clamp(46px,9vw,88px)!important;font-weight:400!important;line-height:1!important}
+.premios b{font-family:Limelight,serif!important}
+#v3d canvas{display:block;width:100%;height:340px;touch-action:pan-y;cursor:grab}#v3d{max-width:640px;margin:10px auto;text-align:center}#v3d button{margin:4px;padding:7px 14px;border-radius:99px;border:1px solid #fff6;background:#ffffff14;color:#fff}
+</style>
 <script>
 var PIN=10;
-(async()=>{try{const t=(await api("torneo_config?id=eq.1"))[0];if(!t||!t.activo)return;const s=document.getElementById("torneos");PIN=+t.inscripcion;
-if(t.afiche)s.querySelector(".flyer").src=t.afiche;
+(async()=>{const s=document.getElementById("torneos"),q=new URLSearchParams(location.search),demo=q.has("demo"),admin=q.get("vista")=="admin";
+const guarda=c=>{try{localStorage.setItem("torneo",JSON.stringify(c))}catch(e){}};
+let t=null;try{t=JSON.parse(localStorage.getItem("torneo"))}catch(e){}
+let reloj;
+function pintar(t){clearInterval(reloj);let c=document.getElementById("cuenta");if(c)c.remove();s.classList.remove("espera");
+if(!t||!t.activo){s.setAttribute("data-off","");return}
+s.removeAttribute("data-off");PIN=+t.inscripcion;if(t.afiche)s.querySelector(".flyer").src=t.afiche;
 document.getElementById("tinfo").textContent=t.fecha.split("-").reverse().join("/")+" · "+t.hora.slice(0,5)+" h · "+t.sede;
 [t.inscripcion,t.recompra,t.premio1,t.premio2].forEach((v,i)=>s.querySelectorAll(".premios b")[i].textContent="S/"+(+v));
-s.removeAttribute("data-off")}catch(e){console.warn(e)}})();
+const fin=t.apertura?Date.parse(t.apertura):0;if(!(fin>Date.now())||admin)return;
+s.classList.add("espera");c=document.createElement("div");c.id="cuenta";document.getElementById("ins").before(c);
+const tic=()=>{let r=Math.max(0,Math.ceil((fin-Date.now())/1000));if(!r){clearInterval(reloj);c.remove();s.classList.remove("espera");return}
+c.innerHTML='<div class="mano">Las inscripciones abren en…</div><div class="n">'+[["días",r/86400],["horas",r/3600%24],["min",r/60%60],["seg",r%60]].map(([n,v])=>"<div>"+String(Math.floor(v)).padStart(2,"0")+"<small>"+n+"</small></div>").join("")+"</div>"};tic();reloj=setInterval(tic,1000)}
+document.querySelector('a[href="#torneos"]').addEventListener("click",e=>{if(s.hasAttribute("data-off")){e.preventDefault();document.getElementById("ganadores").scrollIntoView({behavior:"smooth"})}});
+if(demo){pintar({activo:true,fecha:"2027-01-30",hora:"16:00",sede:"DEMO",inscripcion:10,recompra:10,premio1:1000,premio2:400,apertura:new Date(Date.now()+20000).toISOString()});document.getElementById("fi").onsubmit=e=>{e.preventDefault();document.getElementById("im").textContent="Modo demo: no se guarda nada."};return}
+pintar(t);
+try{t=(await api("torneo_config?id=eq.1"))[0];guarda(t);pintar(t)}catch(e){console.warn(e)}})();
 </script>
 <style>
 #ganadores .gintro{display:none}
@@ -443,4 +465,33 @@ s.removeAttribute("data-off")}catch(e){console.warn(e)}})();
 #ganadores h2{font-size:clamp(52px,9vw,104px)!important;line-height:.95!important;margin:0 0 16px!important}
 #torneos[data-off]~#ganadores{max-width:none!important;margin-left:0!important;margin-right:0!important;padding-left:16px!important;padding-right:16px!important}
 #torneos[data-off]~#ganadores .gana{justify-self:center}
-</style></body></html>
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{if(!window.THREE)return;const T=THREE,box=document.createElement("div");box.id="v3d";box.hidden=true;document.getElementById("tipos").after(box);
+let R,S,C,mesa,yaw=.7,pit=.5,dy=.7,dp=.5,auto=!matchMedia("(prefers-reduced-motion: reduce)").matches,act="",vis=false;
+const mat=(c,r=.6,m=0,map)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,map});
+const veta=c=>{const v=document.createElement("canvas");v.width=v.height=256;const g=v.getContext("2d");g.fillStyle=c;g.fillRect(0,0,256,256);for(let i=0;i<90;i++){g.strokeStyle="rgba(40,15,0,"+Math.random()*.3+")";g.lineWidth=1+Math.random()*2;const y=Math.random()*256;g.beginPath();g.moveTo(0,y);g.bezierCurveTo(80,y+8,170,y-8,256,y);g.stroke()}return new T.CanvasTexture(v)};
+const put=(g,m,x,y,z)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;mesa.add(o);return o};
+const B=(w,h,d,m,x,y,z)=>put(new T.BoxGeometry(w,h,d),m,x,y,z);
+function armar(k){if(mesa)S.remove(mesa);mesa=new T.Group();S.add(mesa);
+const az=k=="azul",ve=k=="verde",pano=mat(az?0x0877d8:ve?0x0f7a32:0x1228b0,.95),mad=az?mat(0x14161a,.35,.3):mat(0xffffff,.3,.05,veta(ve?"#4a1a14":"#b9712c")),riel=az?mat(0x2a2d33,.3,.5):mad,metal=mat(az?0xc9ced6:0xc9a24a,.25,.9),red=new T.MeshStandardMaterial({color:ve?0xeee8d8:0xd9b27c,wireframe:true});
+B(4.4,.06,2.2,pano,0,1.5,0);B(4.7,.34,2.5,mad,0,1.28,0);
+for(const z of[-1,1]){B(4.72,.16,.2,riel,0,1.56,z*1.25);for(const x of[-1.1,1.1]){B(1.95,.1,.09,pano,x,1.56,z*1.1);if(!az)B(1.9,.02,.01,metal,x,1.28,z*1.255)}for(let i=-7;i<8;i+=2)B(.03,.01,.03,metal,i*.28,1.645,z*1.27)}
+for(const x of[-1,1]){B(.2,.16,2.5,riel,x*2.26,1.56,0);B(.09,.1,1.9,pano,x*2.15,1.56,0)}
+for(const x of[-2.22,0,2.22])for(const z of[-1.17,1.17]){put(new T.CylinderGeometry(.12,.12,.04,24),mat(0x050505),x,1.63,z);put(new T.TorusGeometry(.13,.025,8,24),az?metal:mat(0x4a2a18),x,1.65,z).rotation.x=Math.PI/2;if(!az)put(new T.CylinderGeometry(.13,.06,.34,10,4,true),red,x*1.03,1.36,z*1.08)}
+if(az){for(const x of[-1.35,1.35]){B(.5,.75,1.5,mad,x,.72,0);B(.75,.12,1.8,mad,x,.35,0);for(const z of[-.75,.75])put(new T.CylinderGeometry(.07,.1,.3,16),metal,x,.15,z)}B(2.7,.16,.4,mad,0,.8,0)}
+else for(const x of[-2,0,2])for(const z of[-.95,.95]){if(ve){const p=[[.001,0],[.1,0],[.13,.1],[.09,.17],[.19,.34],[.22,.55],[.16,.72],[.11,.8],[.18,.9],[.18,1.12],[.001,1.12]].map(a=>new T.Vector2(a[0],a[1]));put(new T.LatheGeometry(p,28),mad,x,0,z);put(new T.CylinderGeometry(.1,.11,.08,20),metal,x,.04,z)}else{put(new T.CylinderGeometry(.19,.27,1.12,4),mad,x,.56,z).rotation.y=Math.PI/4;B(.02,.9,.01,metal,x,.56,z+Math.sign(z)*.17)}}
+const col=[0xf2c200,0x1546c0,0xc81e1e,0x5a1e8c,0xe8690a,0x0d7a3a,0x7a1420,0x111111];let n=0;for(let f=0;f<5;f++)for(let j=0;j<=f;j++)put(new T.SphereGeometry(.07,24,16),mat(col[n++%8],.12,.1),.7+f*.125,1.6,(j-f/2)*.14);
+put(new T.SphereGeometry(.07,24,16),mat(0xffffff,.12),-1.2,1.6,0);const taco=put(new T.CylinderGeometry(.012,.03,2.2,12),mat(0xd8b98a,.35),-.6,1.66,.7);taco.rotation.z=Math.PI/2;taco.rotation.y=.25}
+function iniciar(){R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;S=new T.Scene();C=new T.PerspectiveCamera(38,1,.1,50);box.append(R.domElement);
+S.add(new T.HemisphereLight(0xffffff,0x303844,.75));const l=new T.DirectionalLight(0xffffff,.8);l.position.set(2,6,3);l.castShadow=true;l.shadow.mapSize.set(1024,1024);S.add(l);
+const p=new T.Mesh(new T.PlaneGeometry(14,14),new T.ShadowMaterial({opacity:.35}));p.rotation.x=-Math.PI/2;p.receiveShadow=true;S.add(p);
+for(const[n,y,v]of[["Esquina",.7,.5],["Frente",0,.18],["Lado",1.57,.18],["Arriba",0,1.5]]){const b=document.createElement("button");b.type="button";b.textContent=n;b.onclick=()=>{auto=false;dy=y;dp=v};box.append(b)}
+let px,py;const e=R.domElement;e.onpointerdown=v=>{px=v.clientX;py=v.clientY;auto=false;e.setPointerCapture(v.pointerId)};e.onpointermove=v=>{if(!e.hasPointerCapture(v.pointerId))return;yaw=dy=yaw-(v.clientX-px)*.01;pit=dp=Math.max(.08,Math.min(1.5,pit+(v.clientY-py)*.006));px=v.clientX;py=v.clientY};
+new IntersectionObserver(a=>vis=a[0].isIntersecting).observe(box);
+const red=matchMedia("(prefers-reduced-motion: reduce)");(function f(){requestAnimationFrame(f);const w=box.clientWidth;if(!vis||!w)return;if(e.width!=Math.floor(w*R.getPixelRatio())){R.setSize(w,340,false);C.aspect=w/340;C.updateProjectionMatrix()}
+if(auto)dy+=.003;const k=red.matches?1:.1;yaw+=(dy-yaw)*k;pit+=(dp-pit)*k;const d=Math.max(7,9.5/C.aspect);C.position.set(Math.sin(yaw)*Math.cos(pit)*d,1+Math.sin(pit)*d,Math.cos(yaw)*Math.cos(pit)*d);C.lookAt(0,1,0);R.render(S,C)})()}
+new MutationObserver(()=>{const b=document.querySelector("#tipos button.s"),k=b?b.classList[0]:"";box.hidden=!k;if(!k||k==act)return;try{if(!R)iniciar();armar(k);act=k}catch(x){box.hidden=true}}).observe(document.getElementById("tipos"),{childList:true,subtree:true,attributes:true});
+})();
+</script>
+</body></html>
