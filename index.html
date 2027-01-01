@@ -412,7 +412,7 @@ h.material.blending=T.AdditiveBlending;g.userData.id=m.id;L.set(m.id,{g,h,e,q})}
 for(const m of M){const o=L.get(m.id),ok=disp(m),sel=mesa&&mesa.id==m.id;o.q.visible=!!sel;o.g.traverse(x=>{if(x.material&&x!==o.h&&x!==o.e&&x.parent!==o.q){x.material.transparent=!ok;x.material.opacity=ok?1:.18;x.material.needsUpdate=true}});
 o.h.visible=sel||(zoom&&ok);o.h.material.color.set(sel?0xffd000:0x9fe8ff);o.h.scale.setScalar(sel?1.35:1);const oc=datos&&(hr!=null?!libre(m,hr,+document.getElementById("du").value):!libreHoy(m));if(!o.e.userData.c)o.e.userData.c=letrero(m.numero,"#d93025","#fff").material.map;o.e.material.map=o.e.userData[sel?"b":oc?"c":"a"];o.e.scale.set(sel?5.6:4.4,sel?1.4:1.1,1)}
 cv.style.display=n.style.display=bar.style.display=tipo&&sede?"":"none";
-n.textContent=zoom?"Toca una de las mesas iluminadas · arrastra para girar":"Número rojo: ocupada · desliza para girar · pellizca para acercar"}
+n.textContent=zoom?"Toca una de las mesas iluminadas · arrastra para girar":"Desliza para girar · pellizca para acercar"}
 const b=(t,f)=>{const x=document.createElement("button");x.type="button";x.textContent=t;x.style.cssText="margin:4px;padding:8px 12px;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;font-weight:700";x.onclick=f;bar.append(x)};
 b("Ver todo el salón",()=>{zf=1;zoom=false;yaw=0;pit=.85;sync()});b("Desde arriba",()=>{yaw=0;pit=1.5});b("Girar",()=>yaw+=Math.PI/2);
 const ray=new T.Raycaster(),P=new Map(),quieto=matchMedia("(prefers-reduced-motion: reduce)");
@@ -601,3 +601,29 @@ const salir=()=>{poner(false);document.getElementById("sede").scrollIntoView({be
 cab.querySelector("button").onclick=()=>history.state&&history.state.r?history.back():salir();
 addEventListener("popstate",()=>{if(history.state&&history.state.r)poner(true);else if(!location.hash&&document.body.classList.contains("rsv"))salir()});
 document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener("click",()=>{const h=a.getAttribute("href");if(h=="#torneos"||h=="#ganadores"||h=="#empresas")poner(false)}))})();</script><style>html body #zona #fe,html body #zona #du{height:50px;border:1px solid #ffffff2e!important;border-radius:999px!important;background:#151210!important;color:#fff!important}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<style>
+/* azul marino por secciones */
+html body{background:#0b1c38!important}
+html body .t-gris,html body #sede~.sedes{background:#10264a!important}
+html body .t-azul,html body.rsv #zona{background:transparent!important}
+html body #torneos{background:#08162e!important}
+html body #ganadores{background:#12294f!important;padding-top:28px;padding-bottom:36px}
+html body.rsv{background:linear-gradient(#0b1c38,#132c55) fixed!important}
+html body #horas button,html body #zona #fe,html body #zona #du{background:#16305a!important}
+html body #horas button.s{background:#ffd166!important}
+/* precios */
+html body #desc,html body #desc .precio,html body .premios b{font-family:'Newsreader',serif!important;font-weight:400!important}
+html body #paso3>h2{margin-top:46px!important}
+/* mosaico de campeones */
+html body #ganadores .gana{display:grid!important;grid-template-columns:1.35fr 1fr!important;grid-auto-rows:62px;grid-auto-flow:row dense;gap:6px!important;max-width:460px!important;width:100%;margin:18px auto;filter:drop-shadow(0 0 16px #bfd6ff66)}
+html body #ganadores .gana button{grid-row:span 3;position:relative;overflow:hidden;min-height:0;height:auto!important;border-radius:0!important;margin:0;padding:0}
+html body #ganadores .gana button:nth-child(4n+1){grid-row:span 5}
+html body #ganadores .gana button:nth-child(4n){grid-row:span 5}
+html body #ganadores .gana img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;object-position:top;margin:0;border-radius:0!important;box-shadow:none!important}
+html body #ganadores .gana button>span,html body #ganadores .gana button>small{display:none!important}
+/* volver */
+html body .volver,html body #cx,html body #mx,html body #rcab button{position:absolute!important;top:6px!important;left:4px!important;float:none!important;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:6px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;font:400 16px 'Newsreader',serif!important;z-index:5}
+html body #gd button{border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;font:400 16px 'Newsreader',serif!important}
+#rcab{position:static}html body #rcab h2{padding-top:46px!important}
+</style>
