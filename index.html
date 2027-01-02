@@ -399,7 +399,7 @@ const piso=new T.Mesh(new T.PlaneGeometry(5.4,6.4),mat(0x3a5078,.9));piso.rotati
 const letrero=(txt,fondo,color)=>{const c=document.createElement("canvas");c.width=256;c.height=64;const g=c.getContext("2d");if(fondo){g.fillStyle=fondo;g.beginPath();g.arc(128,32,30,0,7);g.fill()}g.fillStyle=color;g.font="700 38px sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(txt,128,34);const o=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false}));o.scale.set(1.2,.3,1);return o};
 for(const[t,z]of[["ENTRADA",3.4],["FONDO",-3.4]]){const l=letrero(t,0,"#fff");l.position.set(0,.1,z);S.add(l)}
 for(const[t,x,z]of[["BARRA",0,-2.1],["BAÑO",1.55,-2.1],["PUERTA",0,2.1]]){const c=new T.Mesh(new T.BoxGeometry(1.1,.3,.6),mat(0x22324f,.8));c.position.set(x,.15,z);S.add(c);const l=letrero(t,0,"#fff");l.position.set(x,.55,z);S.add(l)}
-const halo=(()=>{const c=document.createElement("canvas");c.width=c.height=128;const g=c.getContext("2d"),r=g.createRadialGradient(64,64,20,64,64,64);r.addColorStop(0,"#fff");r.addColorStop(.6,"#ffffffaa");r.addColorStop(1,"#fff0");g.fillStyle=r;g.fillRect(0,0,128,128);return new T.CanvasTexture(c)})();
+const halo=(()=>{const N=128,d=new Uint8Array(N*N*4);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const r=Math.hypot(x-63.5,y-63.5)/64,i=(y*N+x)*4,a=Math.max(0,Math.min(1,(1-r)/.6));d[i]=d[i+1]=d[i+2]=255;d[i+3]=Math.round(a*a*(3-2*a)*215)}const t=new T.DataTexture(d,N,N,T.RGBAFormat);t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;return t})();
 const L=new Map();let zoom=false,yaw=0,pit=.85,vis=true,firma="";const meta=new T.Vector3(),mira=new T.Vector3();
 const libreHoy=m=>!datos||Array.from({length:28},(_,i)=>12+i*.5).some(h=>libre(m,h,+document.getElementById("du").value));
 const disp=m=>m.pano==tipo&&libreHoy(m);
@@ -733,3 +733,20 @@ html body :is(#terminos,#libro,#empresas) h2{margin-top:0!important;padding-top:
 html body #empresas>h2,html body #libro>h2{padding-left:24px!important}
 html body .pag .cab+*{margin-top:0!important}
 </style><style>html body #empresas>form{width:calc(100% - 40px)!important;max-width:560px!important;margin:14px auto 0!important;padding:20px!important}</style>
+<style>html body button.liso.liso{border:0!important;box-shadow:none!important;background:none!important;outline-offset:2px}</style>
+<script>(()=>{const m=()=>document.querySelectorAll("button:not(.liso)").forEach(b=>{if(/^\s*(Eliminar|Salir|Cerrar sesión|Ver cuadros)\s*$/i.test(b.textContent))b.classList.add("liso")});m();new MutationObserver(m).observe(document.body,{childList:true,subtree:true,characterData:true})})();</script><style>
+/* ficha del ganador a pantalla completa */
+html body #gd#gd{display:block;overflow-y:auto;overscroll-behavior:contain;padding:0!important;background:#0b1c38!important}
+html body #gd#gd[hidden]{display:none}
+html body #gd#gd>div:not(.cab){box-sizing:border-box;width:100%!important;max-width:520px!important;max-height:none!important;overflow:visible!important;margin:0 auto!important;padding:8px 20px 48px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html body #gd#gd>.cab{position:relative!important}
+/* el logo se va al bajar; queda solo la flecha */
+.cab .mini{transition:opacity .25s}
+html.abajo .cab .mini{opacity:0}
+html.abajo .cab{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;-webkit-mask-image:none!important;mask-image:none!important;pointer-events:none}
+html.abajo .cab :is(a,button){pointer-events:auto}
+</style>
+<script>(()=>{const h=document.documentElement,g=document.getElementById("gd");
+document.addEventListener("scroll",e=>{const t=g&&!g.hidden?(e.target===g?g.scrollTop:null):(e.target===document?scrollY:null);if(t!==null)h.classList.toggle("abajo",t>30)},{capture:true,passive:true});
+if(g)new MutationObserver(()=>{g.scrollTop=0;h.classList.remove("abajo")}).observe(g,{attributes:true,attributeFilter:["hidden"]});
+addEventListener("hashchange",()=>h.classList.remove("abajo"))})();</script><style>html body #gd#gd>div.cab{box-sizing:border-box;height:72px!important;max-width:none!important;max-height:none!important;width:100%!important;padding:0!important;border:0!important;border-radius:0!important;overflow:visible!important;box-shadow:none!important;background:none!important;-webkit-mask-image:none!important;mask-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}</style>
