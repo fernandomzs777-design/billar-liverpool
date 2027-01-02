@@ -631,14 +631,50 @@ html body .tbar .mini:not(#_){margin-top:0!important}
 </style>
 <script>(()=>{const imp=(e,o)=>{for(const k in o)e.style.setProperty(k,o[k],"important")};
 const f=()=>{document.querySelectorAll("#rcab,#rcab .cab,.pag .tbar").forEach(e=>imp(e,{position:"static"}));
-document.querySelectorAll(".volver,#cx,#mx>button:first-child,#rcab button,#gd button").forEach(e=>{if(!/Volver/.test(e.textContent)||e.dataset.pos)return;e.dataset.pos=1;const p=e.closest(".pag");if(p)imp(p,{position:"relative"});else if(e.closest("#rcab"))for(let a=e.parentElement;a&&a!==document.body;a=a.parentElement)imp(a,{position:"static",transform:"none",animation:"none",filter:"none","backdrop-filter":"none","-webkit-backdrop-filter":"none","will-change":"auto",contain:"none",perspective:"none"});imp(e,{position:e.closest("#gd")?"fixed":"absolute",top:e.closest("#rcab")?"-24px":"6px",left:e.closest("#rcab")?"-26px":"14px",margin:"0",padding:"0",transform:"none","z-index":"20"})})};
+document.querySelectorAll(".volver,#cx,#mx>button:first-child,#rcab button,#gd button").forEach(e=>{if(!/Volver/.test(e.textContent)||e.dataset.pos)return;e.dataset.pos=1;const p=e.closest(".pag");if(p)imp(p,{position:"relative"});else if(e.closest("#rcab"))for(let a=e.parentElement;a&&a!==document.body;a=a.parentElement)imp(a,{position:"static",transform:"none",animation:"none",filter:"none","backdrop-filter":"none","-webkit-backdrop-filter":"none","will-change":"auto",contain:"none",perspective:"none"});imp(e,{position:e.closest("#gd")?"fixed":"absolute",top:e.closest("#rcab")?"-24px":"6px",left:e.closest("#rcab")?(innerWidth>=700?"calc(314px - 50vw)":"-26px"):"14px",margin:"0",padding:"0",transform:"none","z-index":"20"})})};
 f();new MutationObserver(f).observe(document.body,{childList:true,subtree:true})})();</script>
 <style>html body .pag .tbar{padding-top:6px!important}html body .pag .tbar .mini:not(#_){margin:0 auto!important;padding:0!important;line-height:36px!important}</style>
 <style>html body .pag .tbar .mini:not(#_):not(#__){position:relative!important;top:-12px!important}</style>
 <script>document.querySelectorAll("#rcab .cab").forEach(e=>{for(const k of ["backdrop-filter","-webkit-backdrop-filter"])e.style.setProperty(k,"none","important")});
 document.querySelectorAll(".pag .tbar .mini").forEach(e=>{e.style.setProperty("position","relative","important");e.style.setProperty("top","-12px","important")})</script>
-<script>document.querySelectorAll("#rcab button").forEach(b=>{b.style.setProperty("left","-26px","important");b.style.setProperty("top","-24px","important")})</script>
+<script>document.querySelectorAll("#rcab button").forEach(b=>{b.style.setProperty("left",innerWidth>=700?"calc(314px - 50vw)":"-26px","important");b.style.setProperty("top","-24px","important")})</script>
 <style>html body #rcab .cab .mini:not(#_):not(#__){position:relative!important;top:-30px!important;margin-bottom:-22px!important}</style>
+<style>
+/* tablet y laptop */
+@media (min-width:700px){
+html body:not(.rsv):not(.ver) #reservar:not(#_):not(#__):not(#___){display:grid!important;grid-template-columns:1fr 1fr;column-gap:24px;max-width:1100px!important;width:auto!important;margin-left:auto!important;margin-right:auto!important;padding-left:24px!important;padding-right:24px!important}
+html body:not(.rsv):not(.ver) #reservar>*:not(#_):not(#__):not(#___){grid-column:1/-1;min-width:0}
+html body:not(.rsv):not(.ver) #reservar>button.sd:not(#_):not(#__):not(#___){grid-column:auto;width:100%!important;max-width:none!important;margin:0!important}
+html body button.sd img:not(#_):not(#__):not(#___){width:100%!important;height:100%!important;object-fit:cover}
+html body .revista:not(#_):not(#__):not(#___),html body .revista p:not(#_):not(#__):not(#___){max-width:920px!important;margin-left:auto!important;margin-right:auto!important}
+html body .revista p:not(#_):not(#__):not(#___){font-size:23px!important}
+html body section.como:not(#_):not(#__):not(#___),html body #ganadores:not(#_):not(#__):not(#___),html body section.fuera .fotos:not(#_):not(#__):not(#___){max-width:1100px!important;margin-left:auto!important;margin-right:auto!important;padding-left:24px!important;padding-right:24px!important;box-sizing:border-box}
+html body h2.tit:not(#_):not(#__):not(#___),html body section>h2:not(#_):not(#__):not(#___){max-width:none!important;font-size:52px!important}
+html body #ganadores .gana:not(#_):not(#__):not(#___){grid-template-columns:repeat(auto-fill,minmax(210px,1fr))!important;max-width:none!important}
+html body #zona:not(#_):not(#__):not(#___){max-width:1000px!important;width:100%!important;margin-left:auto!important;margin-right:auto!important}
+html body #zona>.tramo:first-child:not(#_):not(#__):not(#___){display:grid!important;grid-template-columns:repeat(2,300px)!important;justify-content:center;column-gap:24px;align-items:end;max-width:760px!important;margin-left:auto!important;margin-right:auto!important}
+html body #zona>.tramo:first-child>label:not(#_):not(#__):not(#___){width:100%!important;margin:0!important}
+html body #zona :is(#fe,#du):not(#_):not(#__):not(#___){width:300px!important;max-width:300px!important}
+html body #rcab .cab:not(#_):not(#__):not(#___){width:600px!important;max-width:600px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
+html body #tipos:not(#_):not(#__):not(#___){display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:16px!important;width:100%!important;max-width:1000px!important;margin-left:auto!important;margin-right:auto!important}
+html body #tipos>button:not(#_):not(#__):not(#___){width:100%!important;min-width:0!important;margin:0!important}
+html body #tipos canvas:not(#_):not(#__):not(#___){max-width:100%!important;height:auto!important}
+html body #horas:not(#_):not(#__):not(#___){grid-template-columns:repeat(6,1fr)!important;max-width:900px!important;margin-left:auto!important;margin-right:auto!important}
+html body #empresas:not(#_):not(#__):not(#___)>*,html body #libro:not(#_):not(#__):not(#___)>*{max-width:860px!important;margin-left:auto!important;margin-right:auto!important}
+html body #ef:not(#_):not(#__):not(#___),html body #lf:not(#_):not(#__):not(#___){display:grid!important;grid-template-columns:1fr 1fr;column-gap:20px;align-items:start;width:100%!important;box-sizing:border-box}
+html body #ef>*:not(#_):not(#__):not(#___),html body #lf>*:not(#_):not(#__):not(#___){min-width:0;justify-self:stretch;max-width:none!important}
+html body :is(#ef,#lf) :is(input:not([type=checkbox]):not([type=radio]),select,textarea):not(#_):not(#__):not(#___){width:100%!important;box-sizing:border-box}
+html body :is(#ef,#lf)>:is(h3,button,small,#corp,label:has(textarea)):not(#_):not(#__):not(#___){grid-column:1/-1}
+html body #ef>button:not(#_):not(#__):not(#___),html body #lf>button:not(#_):not(#__):not(#___){justify-self:center}
+html body button.sd:not(#_):not(#__):not(#___){height:340px!important;min-height:0!important;overflow:hidden}
+html body :is(#ef,#lf)>label:not(#_):not(#__):not(#___){width:100%!important;margin-left:0!important;margin-right:0!important}
+html body .como .guia:not(#_):not(#__):not(#___){grid-template-columns:repeat(2,1fr)!important}
+html body:not(.rsv):not(.ver) #ganadores:not([hidden]):not(#_):not(#__):not(#___){display:block!important;text-align:center}
+html body #ganadores :is(.gtxt,.gtxt>*):not(#_):not(#__):not(#___){text-align:center!important;margin-left:auto!important;margin-right:auto!important}
+html body #ganadores .gana:not(#_):not(#__):not(#___){grid-template-columns:repeat(auto-fit,minmax(200px,250px))!important;justify-content:center}
+}
+@media (min-width:1000px){html body .como .guia:not(#_):not(#__):not(#___){grid-template-columns:repeat(4,1fr)!important}}
+</style>
 </body></html>
 <style>
 #tipos{gap:28px!important;margin-bottom:34px}
