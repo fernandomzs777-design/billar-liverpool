@@ -176,3 +176,9 @@ setInterval(leeCfg,20000);setTimeout(leeCfg,1500);new MutationObserver(()=>setTi
 #tform>button{display:block;margin:18px auto 0;padding:11px 30px;background:#17304f;border-color:#7ecbf0}
 </style>
 </body></html>
+<script>(()=>{const ancla=document.getElementById("tc0");if(!ancla)return;
+const a=document.createElement("button"),caja=document.createElement("div");a.type="button";a.textContent="Eliminar ganadores";a.style.cssText="display:block;margin:26px auto 10px;background:none;border:0;padding:6px;color:#c9d3e3;font-size:13px;text-decoration:underline;cursor:pointer";caja.style.cssText="max-width:420px;margin:0 auto 20px";caja.hidden=true;ancla.parentElement.append(a,caja);
+async function listar(){caja.textContent="Cargando…";try{const d=await req("torneos?finalizado=not.is.null&order=finalizado.desc&select=id,campeon,finalizado");caja.textContent=d.length?"":"No hay ganadores registrados.";
+for(const t of d){const f=document.createElement("div"),n=document.createElement("span"),b=document.createElement("button");f.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #ffffff22";n.textContent=t.campeon+" · "+new Date(t.finalizado).toLocaleDateString("es-PE");b.type="button";b.textContent="Eliminar";
+b.onclick=async()=>{if(!confirm("¿Eliminar a "+t.campeon+"? Se borra su torneo y su cuadro. No se puede deshacer."))return;try{const j=await req("torneos?id=eq."+t.id,"DELETE");if(!j||!j.length)throw Error("Sin permiso. Ejecuta borrar-ganadores.sql en Supabase.");listar()}catch(e){alert(e.message)}};f.append(n,b);caja.append(f)}}catch(e){caja.textContent=e.message}}
+a.onclick=()=>{caja.hidden=!caja.hidden;if(!caja.hidden)listar()}})();</script>
