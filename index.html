@@ -564,7 +564,7 @@ html body #zona .tramo label{font-size:21px!important}
 html body #zona #fe,html body #zona #du{height:62px!important;font-size:22px!important;margin-top:8px!important}
 </style>
 <script>(()=>{const q='.volver,#cx,#mx,#rcab button,#gd button',svg='<svg class="fl" viewBox="50 195 460 178" aria-hidden="true"><path fill="currentColor" d="M52 283L151 197H170Q150 245 124 271H507V295H124Q150 322 170 370H151Z"/></svg>';
-const f=()=>document.querySelectorAll(q).forEach(e=>{if(e.childNodes.length!=1||!e.querySelector(".fl")){e.innerHTML=svg;e.setAttribute("aria-label","Volver")}});
+const f=()=>document.querySelectorAll(q).forEach(e=>{if(e.textContent!=="← Volver"){e.textContent="← Volver";e.setAttribute("aria-label","Volver")}});
 f();new MutationObserver(f).observe(document.body,{childList:true,subtree:true})})();</script>
 <style>
 .fl{width:38px!important;height:15px!important}
@@ -612,6 +612,12 @@ html body #zona #desc{margin-top:38px!important}
 <style>html body:not(#_):not(#__){background:transparent!important}
 html body #rcab{position:static!important}
 html body #rcab button:is(button){left:8px!important;top:6px!important}</style>
+<style>
+/* boton unico: ← Volver */
+html body :is(.volver,#cx,#cm,#mx>button:first-child,#rcab button,#gd button):not(#_):not(#__){width:auto!important;height:36px!important;min-height:36px!important;padding:0 6px!important;font:400 17px/36px 'Hanken Grotesk',system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap;color:#fff!important;background:none!important;border:0!important;box-shadow:none!important}
+</style>
+<style>html body #rcab .cab>button:not(#_):not(#__){left:-28px!important;top:21px!important}</style>
+<style>html body #rcab .cab:not(#_){-webkit-mask:none!important;mask:none!important;overflow:visible!important;background:none!important;clip-path:none!important}</style>
 </body></html>
 <style>
 #tipos{gap:28px!important;margin-bottom:34px}
