@@ -68,9 +68,9 @@ async function req(q,method="GET",body){const r=await fetch(U+"/rest/v1/"+q,{met
 async function cambiar(q,m,body){try{await req(q,m,body)}catch(e){$("msg").textContent=/fetch|network|load failed/i.test(e.message)?"":e.message}torneo()}
 const vigentes=()=>req("inscripciones?order=creada");
 async function torneo(){if(!tk)return;try{const d=await vigentes(),l=$("tl");l.innerHTML="";let total=0;
-d.forEach(x=>{const m=x.pagado?PI+PR*x.recompras:0;total+=m;const c=el("div","","c "+(x.pagado?"llego":""));c.append(el("b",x.nombre),el("div",(x.dni?"DNI "+x.dni+" · ":"")+(x.celular?x.celular+" · ":"")+(x.pagado?"Pagó S/"+m+(x.recompras?" · Recompras: "+x.recompras:""):"Falta pagar")));
+d.forEach(x=>{const m=x.pagado?PI+PR*x.recompras:0;total+=m;const c=el("div","","c "+(x.llego?"ins-llego":x.pagado?"ins-pago":"ins-pend"));c.append(el("b",x.nombre),el("div",(x.dni?"DNI "+x.dni+" · ":"")+(x.celular?x.celular+" · ":"")+(x.pagado?"Pagó S/"+m+(x.recompras?" · Recompras: "+x.recompras:"")+(x.llego?" · Ya llegó":""):"Falta pagar")));
 const b=(t,fn)=>{const n=el("button",t);n.type="button";n.onclick=fn;c.append(n)},q="inscripciones?id=eq."+x.id;
-if(!x.pagado)b("Pagó",()=>cambiar(q,"PATCH",{pagado:true}));else{b("Recompró",()=>recompra(x));if(x.recompras)b("Deshacer recompra",()=>deshacer(x))}
+if(!x.pagado)b("Pagó",()=>cambiar(q,"PATCH",{pagado:true}));else{if(!x.llego)b("Llegó",()=>cambiar(q,"PATCH",{llego:true}));b("Recompró",()=>recompra(x));if(x.recompras)b("Deshacer recompra",()=>deshacer(x))}
 b("Quitar",()=>confirm("¿Quitar a "+x.nombre+"?")&&cambiar(q,"DELETE"));l.append(c)});
 $("tr").textContent=d.filter(x=>x.pagado).length+" pagaron · Recaudado: S/"+total}catch(e){$("msg").textContent=/fetch|network|load failed/i.test(e.message)?"":e.message}}
 $("ft").onsubmit=async e=>{e.preventDefault();await cambiar("inscripciones","POST",{nombre:$("tn").value.trim(),dni:$("td").value,celular:$("tc").value.trim()});e.target.reset()};
@@ -143,7 +143,7 @@ $("fo").onchange=()=>{const f=$("fo").files[0];if(!f)return;const im=new Image()
 $("ok").onclick=async()=>{const q=tor.cuadro,campeon=q.j[q.r[q.r.length-1][0]];$("ok").disabled=true;try{const j=await req("torneos?id=eq."+tor.id,"PATCH",{campeon,foto,cuadro:q,finalizado:new Date().toISOString()});if(!j.length)throw Error("sin permiso");tor=null;foto="";$("fo").value="";$("pv").hidden=true;pintaT();torneo();$("cam").textContent="Publicado en Nuestros ganadores: "+campeon}catch(e){$("ok").disabled=false;$("msg").textContent="No se publicó: "+e.message}};
 setInterval(leeT,20000);
 const tabs=[...$("tabs").children],hojasT=[...document.querySelectorAll(".tab")];
-const ficha=(x,campos)=>{const c=el("div","","c");c.append(el("b",x.datos.empresa||x.datos.contacto));for(const[k,t]of campos)c.append(el("div",t+": "+(x.datos[k]||"-")));if(x.datos.celular){const w=el("a","Escribir por WhatsApp");w.href="https://wa.me/51"+x.datos.celular;w.target="_blank";w.style.cssText="display:block;color:#7ecbf0;margin:6px 0";c.append(w)}c.append(el("small",new Date(x.creada).toLocaleString("es-PE",{timeZone:"America/Lima"})));return c};
+const ficha=(x,campos)=>{const c=el("div","","c");c.append(el("b",x.datos.empresa||x.datos.contacto));for(const[k,t]of campos)c.append(el("div",t+": "+(x.datos[k]||"-")));if(x.datos.celular){const w=el("a","Escribir por WhatsApp");w.href="https://wa.me/51"+x.datos.celular;w.target="_blank";w.style.cssText="display:table;margin:10px auto 14px;padding:11px 24px;border-radius:12px;background:linear-gradient(#3b8bff,#1a5fd0);color:#fff;font-weight:700;text-decoration:none;box-shadow:0 4px 0 #0e3f92,0 7px 12px #0007";c.append(w)}c.append(el("small",new Date(x.creada).toLocaleString("es-PE",{timeZone:"America/Lima"})));return c};
 async function cotis(){if(!tk||$("bm").hidden)return;try{const d=await req("cotizaciones?order=creada.desc"),m=d.filter(x=>x.datos.tipo_evento=="Mensaje"),q=d.filter(x=>x.datos.tipo_evento!="Mensaje");
 $("ql").innerHTML=q.length?"":"No hay solicitudes.";q.forEach(x=>$("ql").append(ficha(x,[["tipo_evento","Evento"],["ruc","RUC"],["contacto","Contacto"],["celular","Celular"],["fecha","Fecha"],["personas","Personas"],["detalle","Detalle"]])));
 $("ml").innerHTML=m.length?"":"No hay mensajes.";m.forEach(x=>$("ml").append(ficha(x,[["celular","Celular"],["detalle","Mensaje"]])));$("nm").textContent=m.length||""}catch(e){}}
@@ -197,3 +197,10 @@ html body :is(#tnew,#toff):not([hidden]){display:inline-flex!important;width:aut
 </style>
 <script>document.querySelectorAll("button").forEach(b=>{if(/^(Añadir participante|Lista de ganadores)$/.test(b.textContent.trim()))b.classList.add("plano","liso")});["tnew","toff","oc"].forEach(i=>document.getElementById(i)?.classList.add("liso"))</script>
 <script>document.querySelectorAll("#oc,#tnew,#toff,button.plano").forEach(b=>{for(const [k,v] of [["background","none"],["border","0"],["box-shadow","none"],["border-radius","0"],["backdrop-filter","none"],["-webkit-backdrop-filter","none"]])b.style.setProperty(k,v,"important")})</script>
+<style>
+html body #tl .c.ins-pend{border:3px solid #f2c200!important;background:#f2c20026!important}
+html body #tl .c.ins-pago{border:3px solid #22b35e!important;background:#22b35e2e!important}
+html body #tl .c.ins-llego{border:3px solid #6fd0f7!important;background:#6fd0f733!important}
+html body .c:has(#test),html body :has(>#test):not(body){border-color:#fff!important}
+html body :is(#cx,#cm):not(#_):not(#__){position:absolute!important;top:6px!important;left:14px!important;margin:0!important}
+</style>
