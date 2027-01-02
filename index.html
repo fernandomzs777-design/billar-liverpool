@@ -406,14 +406,14 @@ const disp=m=>m.pano==tipo&&libreHoy(m);
 function sync(){const f=M.map(m=>m.id+m.pano).join();
 if(f!=firma){firma=f;L.forEach(o=>S.remove(o.g));L.clear();for(const m of M){const[fi,co]=POS[m.numero],g=armar(m.pano);g.scale.setScalar(.27);g.position.set((co-2)*1.55,0,(fi-2.5)*1.4);S.add(g);
 const h=new T.Mesh(new T.PlaneGeometry(6.4,4),new T.MeshBasicMaterial({map:halo,transparent:true,depthWrite:false}));h.rotation.x=-Math.PI/2;h.position.y=.03;g.add(h);
-const e=letrero(m.numero,"#000c","#fff");e.userData={a:e.material.map,b:letrero(m.numero,"#fff","#0b1c38").material.map};e.position.y=3;e.scale.set(4.4,1.1,1);g.add(e);const q=new T.Group(),oro=new T.MeshBasicMaterial({color:0xffffff});
+const e=letrero(m.numero,"#000c","#fff");e.userData={a:e.material.map,b:letrero(m.numero,"#d4af37","#111").material.map};e.position.y=3;e.scale.set(4.4,1.1,1);g.add(e);const q=new T.Group(),oro=new T.MeshBasicMaterial({color:0xd4af37});
 for(const[w,d,x,z]of[[5.6,.16,0,1.65],[5.6,.16,0,-1.65],[.16,3.46,2.8,0],[.16,3.46,-2.8,0]]){const j=new T.Mesh(new T.BoxGeometry(w,.16,d),oro);j.position.set(x,.1,z);q.add(j)}g.add(q);
-h.material.blending=T.AdditiveBlending;g.userData.id=m.id;L.set(m.id,{g,h,e,q})}}
+h.material.blending=T.NormalBlending;g.userData.id=m.id;L.set(m.id,{g,h,e,q})}}
 for(const m of M){const o=L.get(m.id),ok=disp(m),sel=mesa&&mesa.id==m.id;o.q.visible=!!sel;o.g.traverse(x=>{if(x.material&&x!==o.h&&x!==o.e&&x.parent!==o.q){x.material.transparent=!ok;x.material.opacity=ok?1:.18;x.material.needsUpdate=true}});
-o.h.visible=sel||(zoom&&ok);o.h.material.color.set(sel?0xffffff:0x9fe8ff);o.h.scale.setScalar(sel?1.35:1);const oc=datos&&(hr!=null?!libre(m,hr,+document.getElementById("du").value):!libreHoy(m));if(!o.e.userData.c)o.e.userData.c=letrero(m.numero,"#d93025","#fff").material.map;o.e.material.map=o.e.userData[sel?"b":oc?"c":"a"];o.e.scale.set(sel?5.6:4.4,sel?1.4:1.1,1)}
+o.h.visible=sel||(zoom&&ok);o.h.material.color.set(sel?0xd4af37:0x9fe8ff);o.h.scale.setScalar(sel?1.35:1);const oc=datos&&(hr!=null?!libre(m,hr,+document.getElementById("du").value):!libreHoy(m));if(!o.e.userData.c)o.e.userData.c=letrero(m.numero,"#d93025","#fff").material.map;o.e.material.map=o.e.userData[sel?"b":oc?"c":"a"];o.e.scale.set(sel?5.6:4.4,sel?1.4:1.1,1)}
 cv.style.display=n.style.display=bar.style.display=tipo&&sede?"":"none";
 n.textContent=zoom?"Toca una de las mesas iluminadas · arrastra para girar":"Desliza para girar · pellizca para acercar"}
-const b=(t,f)=>{const x=document.createElement("button");x.type="button";x.textContent=t;x.style.cssText="margin:4px;padding:8px 12px;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;font-weight:700";x.onclick=f;bar.append(x)};
+const b=(t,f)=>{const x=document.createElement("button");x.type="button";x.textContent=t;x.style.cssText="margin:4px 2px;padding:8px 7px;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;font-weight:700";x.onclick=f;bar.append(x)};
 b("Ver todo el salón",()=>{zf=1;zoom=false;yaw=0;pit=.85;sync()});b("Desde arriba",()=>{yaw=0;pit=1.5});b("Girar",()=>yaw+=Math.PI/2);
 const ray=new T.Raycaster(),P=new Map(),quieto=matchMedia("(prefers-reduced-motion: reduce)");
 let zf=1,ini=null,vx=0,vy=0,foco=null,t1,t2,ancho=0,alto=0,ry=0,rp=.85,rd=0;
@@ -474,7 +474,6 @@ function pega(){if(m.hidden)return;const r=b.getBoundingClientRect(),d=4;m.style
 new MutationObserver(pega).observe(m,{attributes:true,attributeFilter:["hidden"]});addEventListener("scroll",pega,{passive:true});addEventListener("resize",pega);pega()})();</script><style>#menu{width:min(276px,86vw)!important;padding:12px 28px!important}
 #menu #mnx{left:auto!important;right:6px!important;top:4px!important;width:15px!important;height:18px!important;font-size:11px!important;line-height:18px!important}</style><style>
 #torneos[data-off]{display:none!important}
-#ganadores .gana img{box-shadow:0 0 0 1px #ffffffb0,0 0 16px 3px #ffffff59}
 #cuenta{text-align:center;margin:16px 0}#cuenta .n{display:flex;justify-content:center;gap:18px;font:38px Limelight,serif}#cuenta small{display:block;font:13px 'Hanken Grotesk',sans-serif}
 .mano{font-family:'Covered By Your Grace',cursive!important;font-size:24px}
 #torneos.espera #ins,#torneos.espera #fi{display:none!important}
@@ -563,27 +562,45 @@ html body #rcab{position:relative!important}
 /* dia, duracion y fecha mas grandes */
 html body #zona .tramo label{font-size:21px!important}
 html body #zona #fe,html body #zona #du{height:62px!important;font-size:22px!important;margin-top:8px!important}
-/* campeones: cuadros iguales, foto completa */
-html body #ganadores .gana{grid-template-columns:1fr 1fr!important;grid-auto-rows:auto!important;gap:10px!important;filter:none!important}
-html body #ganadores .gana button:nth-child(n){grid-row:auto!important;grid-column:auto!important;aspect-ratio:1/1!important;width:100%!important;background:#050a16!important;box-shadow:none!important}
-html body #ganadores .gana button img{object-fit:contain!important;object-position:center!important}
 </style>
-<script>(()=>{const q='.volver,#cx,#mx,#rcab button,#gd button',svg='<svg class="fl" viewBox="285 140 640 350" aria-hidden="true"><path d="M915 315H320M472 156 313 315 472 474" fill="none" stroke="currentColor" stroke-width="40"/></svg>';
+<script>(()=>{const q='.volver,#cx,#mx,#rcab button,#gd button',svg='<svg class="fl" viewBox="50 195 460 178" aria-hidden="true"><path fill="currentColor" d="M52 283L151 197H170Q150 245 124 271H507V295H124Q150 322 170 370H151Z"/></svg>';
 const f=()=>document.querySelectorAll(q).forEach(e=>{if(e.childNodes.length!=1||!e.querySelector(".fl")){e.innerHTML=svg;e.setAttribute("aria-label","Volver")}});
 f();new MutationObserver(f).observe(document.body,{childList:true,subtree:true})})();</script>
+<style>
+.fl{width:38px!important;height:15px!important}
+/* campeones en filas, con nombre */
+html body #ganadores .gana{display:grid!important;grid-template-columns:1fr 1fr!important;gap:18px 14px!important;max-width:400px!important;width:100%!important;margin:18px auto!important}
+html body #ganadores .gana button{display:block!important;width:100%!important;min-width:0;height:auto!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;color:#fff!important}
+html body #ganadores .gana img{display:block;width:100%!important;height:auto!important;aspect-ratio:1/1!important;object-fit:cover!important;object-position:top!important;border-radius:12px!important;box-shadow:0 0 0 1px #ffffffb0,0 0 16px 3px #ffffff59!important;margin:0 0 10px!important}
+html body #ganadores .gana button>span{display:block!important;text-align:center;font-size:16px}
+/* campos centrados */
+html body #zona #fe,html body #zona #du{text-align:center!important;text-align-last:center!important;padding:0 40px!important;box-sizing:border-box!important;width:100%!important;line-height:60px}
+html body #zona #fe::-webkit-date-and-time-value{text-align:center;line-height:60px;margin:0}
+/* brillo dorado en el tipo de mesa */
+html body #zona #tipos button.s.s{color:#d4af37!important;text-shadow:0 0 12px #d4af37!important}
+html body #zona #tipos button.s.s canvas{filter:brightness(1.25) drop-shadow(0 0 4px #d4af37) drop-shadow(0 0 14px #d4af37)!important}
+html body #desc,html body #desc .precio{color:#fff!important}
+html body #zona #horas button.s.s{background:#e9edf4!important;color:#0b1c38!important;border:0!important;border-radius:999px!important;box-shadow:0 0 14px #ffffff55!important}
+/* cada pantalla es independiente */
+html body.rsv #menu,html body.ver #menu,html body.rsv .barra,html body.ver .barra,html body.ver:has(#empresas:not([hidden]))>.barra{display:none!important}
+html body.ver #empresas.pag{padding-top:0!important}
+html body #cta{top:0!important}
+html body.rsv #zona{animation:none!important}
+html body section#ganadores#ganadores,html body section#torneos#torneos,html body footer,html body section.vit.vit,html body section.como.como{background:transparent!important}
+</style>
 </body></html>
 <style>
 #tipos{gap:28px!important;margin-bottom:34px}
 #tipos button{width:min(320px,88vw)!important;font:500 30px/1.2 'Cormorant Garamond',serif!important;letter-spacing:.22em;text-transform:uppercase;color:#f6f0e2!important;box-shadow:none!important}
 #tipos i{height:190px!important;margin-bottom:18px}
-#tipos button.s{color:#ffd23f!important}
+#tipos button.s{color:#d4af37!important}
 
 </style>
 <style>
 
 html body #tipos button{font-size:17px!important;letter-spacing:.24em!important}
 html body #tipos i{height:auto!important;background-image:none!important;filter:none!important;margin-bottom:6px!important}
-html body #tipos button.s{color:#ffd000!important}
+html body #zona #tipos button.s.s{color:#d4af37!important}
 
 #paso3{padding-bottom:0!important;margin-bottom:0!important}#paso3+.tramo{padding-top:0!important;margin-top:0!important}#v3n{margin:0 0 4px!important}
 </style>
@@ -603,7 +620,7 @@ html body #desc,html body #desc .precio{font-family:'Limelight',serif!important;
 </style>
 <style>
 html body #torneos>h2{text-align:left!important;width:fit-content;margin-left:auto!important;margin-right:auto!important}
-html body #desc,html body #desc .precio{font-size:38px!important;color:#ffd166!important}
+html body #desc,html body #desc .precio{font-size:38px!important;color:#e9edf4!important}
 html body #desc{margin:10px 0 0!important}
 html body .t-azul{padding-bottom:0!important;margin-bottom:0!important}
 html body #paso3{padding-top:0!important;margin-top:0!important}html body #paso3>h2{margin-top:14px!important}
@@ -630,7 +647,7 @@ html body .t-azul,html body .t-gris{background:transparent!important}
 html body h2,html body h2.tit{font-size:clamp(3rem,9vw,7rem)!important;line-height:.9!important}
 html body #horas button,html body #ins,html body form button[type=submit],html body #f button:not([type=button]),html body #fi button,html body button.glass{height:50px!important;min-height:50px;border-radius:999px!important}
 html body #horas button{padding:0 4px!important;border:1px solid #ffffff2e!important;background:#151210!important}
-html body #horas button.s{background:#ffd166!important;color:#17120a!important;box-shadow:0 0 18px #ffb347aa!important}
+html body #horas button.s{background:#e9edf4!important;color:#17120a!important;box-shadow:0 0 18px #ffffff55!important}
 button,a,.sd img{transition:all .35s cubic-bezier(.2,.8,.2,1)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -652,17 +669,10 @@ html body #torneos{background:#08162e!important}
 html body #ganadores{background:#12294f!important;padding-top:28px;padding-bottom:36px}
 html body.rsv{background:linear-gradient(#0b1c38,#132c55) fixed!important}
 html body #horas button,html body #zona #fe,html body #zona #du{background:#16305a!important}
-html body #horas button.s{background:#ffd166!important}
+html body #horas button.s{background:#e9edf4!important}
 /* precios */
 html body #desc,html body #desc .precio,html body .premios b{font-family:'Newsreader',serif!important;font-weight:400!important}
 html body #paso3>h2{margin-top:46px!important}
-/* mosaico de campeones */
-html body #ganadores .gana{display:grid!important;grid-template-columns:1.35fr 1fr!important;grid-auto-rows:62px;grid-auto-flow:row dense;gap:6px!important;max-width:460px!important;width:100%;margin:18px auto;filter:drop-shadow(0 0 16px #bfd6ff66)}
-html body #ganadores .gana button{grid-row:span 3;position:relative;overflow:hidden;min-height:0;height:auto!important;border-radius:0!important;margin:0;padding:0}
-html body #ganadores .gana button:nth-child(4n+1){grid-row:span 5}
-html body #ganadores .gana button:nth-child(4n){grid-row:span 5}
-html body #ganadores .gana img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;object-position:top;margin:0;border-radius:0!important;box-shadow:none!important}
-html body #ganadores .gana button>span,html body #ganadores .gana button>small{display:none!important}
 /* volver */
 html body .volver,html body #cx,html body #mx,html body #rcab button{position:absolute!important;top:6px!important;left:4px!important;float:none!important;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:6px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;font:400 16px 'Newsreader',serif!important;z-index:5}
 html body #gd button{border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;font:400 16px 'Newsreader',serif!important}
