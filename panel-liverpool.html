@@ -204,3 +204,13 @@ html body #tl .c.ins-llego{border:3px solid #6fd0f7!important;background:#6fd0f7
 html body .c:has(#test),html body :has(>#test):not(body){border-color:#fff!important}
 html body :is(#cx,#cm):not(#_):not(#__){position:absolute!important;top:6px!important;left:14px!important;margin:0!important}
 </style>
+<style>
+/* tablet y laptop */
+@media (min-width:700px){
+body:not(#_):not(#__):not(#___){max-width:1100px!important;margin-left:auto!important;margin-right:auto!important}
+#tl:not(#_):not(#__):not(#___),#rl:not(#_):not(#__):not(#___){display:grid!important;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px;align-items:start}
+#tl>.c:not(#_):not(#__):not(#___),#rl>.c:not(#_):not(#__):not(#___){margin:0!important}
+#tl[hidden]:not(#_):not(#__):not(#___),#rl[hidden]:not(#_):not(#__):not(#___){display:none!important}
+#ft:not(#_):not(#__):not(#___),#tform:not(#_):not(#__):not(#___){max-width:640px;margin-left:auto!important;margin-right:auto!important}
+}
+</style>
