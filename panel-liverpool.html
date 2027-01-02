@@ -175,6 +175,10 @@ setInterval(leeCfg,20000);setTimeout(leeCfg,1500);new MutationObserver(()=>setTi
 #tform input,#tform select{display:block;box-sizing:border-box;width:100%;margin:4px 0 0;padding:11px;border-radius:8px;border:1px solid #aab;background:#fff;color:#111;font-size:15px;color-scheme:light}
 #tform>button{display:block;margin:18px auto 0;padding:11px 30px;background:#17304f;border-color:#7ecbf0}
 </style>
+<style>
+/* boton unico: ← Volver */
+html body :is(.volver,#cx,#cm,#mx>button:first-child,#rcab button,#gd button):not(#_):not(#__){width:auto!important;height:36px!important;min-height:36px!important;padding:0 6px!important;font:400 17px/36px 'Hanken Grotesk',system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap;color:#fff!important;background:none!important;border:0!important;box-shadow:none!important}
+</style>
 </body></html>
 <script>(()=>{const ancla=document.getElementById("tc0");if(!ancla)return;
 const a=document.createElement("button"),caja=document.createElement("div");a.type="button";a.textContent="Lista de ganadores";a.style.cssText="margin:48px auto 10px;width:fit-content;background:none;border:0;padding:6px;color:#c9d3e3;font-size:13px;text-decoration:underline;cursor:pointer";caja.style.cssText="max-width:420px;margin:0 auto 20px";caja.hidden=true;const salir=document.getElementById("out");salir.after(a,caja);a.dataset.tab="torneo";new MutationObserver(()=>{const v=!ancla.getClientRects().length;if(a.hidden!==v)a.hidden=v;if(v&&!caja.hidden)caja.hidden=true}).observe(document.getElementById("app"),{attributes:true,subtree:true,attributeFilter:["hidden","style","class"]});a.hidden=!ancla.getClientRects().length;
